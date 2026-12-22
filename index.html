@@ -107,8 +107,9 @@ input:focus,select:focus,textarea:focus{
   border-color:var(--ac);
   box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 22%,transparent)
 }
-.g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:560px){.g{grid-template-columns:1fr}}
+.g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:560px){.g{grid-template-columns:minmax(0,1fr)}}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;min-height:46px}
 .f{margin-bottom:14px}.f:last-child{margin-bottom:0}
 
 /* Chips / filters */
@@ -781,6 +782,7 @@ body.dash-on .dash-main{padding-left:68px}
         <div class="mu" id="rcnt"></div>
       </div>
       <div class="dash-actions req-actions">
+        <button id="rclr" data-i18n="r.clear">Clear filters</button>
         <button id="rrf" data-i18n="r.refresh">Refresh</button>
         <button class="p" id="rx" data-i18n="r.export">Download Excel</button>
       </div>
@@ -893,7 +895,7 @@ body.dash-on .dash-main{padding-left:68px}
 <div class="c slip" id="slip"></div>
 <div class="row noprint" style="justify-content:flex-start"><button class="p" id="prt" data-i18n="done.print">Print / Save as PDF</button><button id="newReq" data-i18n="done.new">New request</button></div>
 </div>
-<div class="mu noprint" style="text-align:center;margin:18px 0 6px"><span data-i18n="footer">Form version</span> 2026-11-08-p</div>
+<div class="mu noprint" style="text-align:center;margin:18px 0 6px"><span data-i18n="footer">Form version</span> 2026-12-22-a</div>
 
 </div>
 
@@ -1249,14 +1251,23 @@ function skReqs(n=4){
 async function loadReqs(){
   $("rl").innerHTML=skReqs(4);
   try{const j=await rcall({action:"list"});if(!j)return;
-    REQS=j.requests;ISSTOCK=j.stock;RSTAT=j.statuses;
+    REQS=j.requests;REQS.forEach(r=>r.day=dayOf(r.time));ISSTOCK=j.stock;RSTAT=j.statuses;
     const cur=$("rd").value,ds=[...new Set(REQS.map(r=>r.dept))].sort();
     $("rd").innerHTML=`<option value="">${esc(t("r.alld","All departments"))}</option>`+ds.map(d=>`<option${d==cur?" selected":""}>${esc(d)}</option>`).join("");
     $("rdw").hidden=!ISSTOCK;NEWFB=new Set(ISSTOCK?[]:REQS.filter(r=>r.unseen).map(r=>r.ref));drawReqs();drawDash();if(NEWFB.size)rcall({action:"seen",refs:[...NEWFB]}).then(()=>{NOTI=[];badge()}).catch(()=>{});
   }catch(e){console.error(e);$("rl").innerHTML=`<div class="err">${esc(errText(e,""))}</div>`}
 }
+/* Request date as yyyy-MM-dd, whatever format the sheet sends ("" if unreadable) */
+function dayOf(v){
+  const s=String(v||"").trim(),p=n=>String(n).padStart(2,"0");let m;
+  if(!/^\d{4}-\d\d-\d\dT.*(Z|[+-]\d\d:?\d\d)$/.test(s)){
+    if(m=s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/))return m[1]+"-"+p(m[2])+"-"+p(m[3]);
+    if(m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/)){let d=+m[1],mo=+m[2];if(mo>12){d=+m[2];mo=+m[1]}return m[3]+"-"+p(mo)+"-"+p(d)}   // day/month/year
+  }
+  const x=new Date(s);return s&&!isNaN(x)?x.toLocaleString("sv-SE",{timeZone:CFG.TIMEZONE||"Asia/Phnom_Penh"}).slice(0,10):"";
+}
 const rf=()=>{const q=$("rq").value.trim().toLowerCase(),d=$("rd").value,a=$("ra").value,b=$("rb").value;
-  return REQS.filter(r=>(!d||r.dept==d)&&(!a||r.time.slice(0,10)>=a)&&(!b||r.time.slice(0,10)<=b)&&(!q||(r.ref+" "+r.name+" "+r.dept+" "+r.items.map(i=>i.code+" "+i.name).join(" ")).toLowerCase().includes(q)))};
+  return REQS.filter(r=>(!d||r.dept==d)&&(!a||!r.day||r.day>=a)&&(!b||!r.day||r.day<=b)&&(!q||(r.ref+" "+r.name+" "+r.dept+" "+r.items.map(i=>i.code+" "+i.name).join(" ")).toLowerCase().includes(q)))};
 const rshow=()=>rf().filter(x=>rst=="All"||x.status==rst);
 const unitOf=u=>t("unit."+u,u);
 function cardHtml(x){
@@ -1276,12 +1287,14 @@ function drawReqs(){
   const base=rf();
   $("rch").innerHTML=["All"].concat(RSTAT).map(s=>`<button class="chip${s==rst?" on":""}" data-s="${esc(s)}">${esc(t("st."+s,s))} (${s=="All"?base.length:base.filter(r=>r.status==s).length})</button>`).join("");
   const r=rshow();$("rcnt").textContent=r.length+" "+t("r.n","requests");
-  $("rl").innerHTML=r.map(cardHtml).join("")||`<div class="em">${esc(t("r.none","No requests found"))}</div>`;
+  $("rl").innerHTML=r.map(cardHtml).join("")||`<div class="em">${esc(t("r.none","No requests found"))}${REQS.length?`<p>${esc(t("r.hidden","{n} request(s) are hidden by your filters.",{n:REQS.length}))}</p><button data-clr="1">${esc(t("r.showall","Show all requests"))}</button>`:""}</div>`;
   Object.keys(REV).forEach(ref=>{const x=REQS.find(q=>q.ref==ref);if(x)x.items.forEach((_,k)=>rvMark(ref,k))});
   badge();
   if(wantAnim==="vr")finishViewAnim();
 }
 ["rq","rd","ra","rb"].forEach(id=>{$(id).oninput=drawReqs;$(id).onchange=drawReqs});
+function clearFilters(){["rq","rd","ra","rb"].forEach(id=>$(id).value="");rst="All";drawReqs()}
+$("rclr").onclick=clearFilters;
 $("rch").onclick=e=>{const s=e.target.dataset.s;if(!s)return;rst=s;drawReqs()};
 async function setSt(ref,s){
   try{const j=await rcall({action:"setStatus",ref,status:s});if(!j)return;const r=REQS.find(x=>x.ref==ref);if(r){r.status=s}drawReqs()}
@@ -1289,6 +1302,7 @@ async function setSt(ref,s){
 }
 $("rl").onchange=e=>{const ref=e.target.dataset.ref;if(ref)setSt(ref,e.target.value)};
 $("rl").onclick=e=>{const d=e.target.dataset;
+  if(d.clr){clearFilters();return}
   if(d.nx!=null){const r=REQS.find(x=>x.ref==d.nx);if(!r)return;const i=RSTAT.indexOf(r.status);if(i<RSTAT.length-1)setSt(d.nx,RSTAT[i+1])}
   else if(d.rv)openRev(d.rv);
   else if(d.cx){delete REV[d.cx];drawReqs()}
@@ -1391,7 +1405,7 @@ $("fb").onclick=e=>{if(e.target.id=="fbv")setView("r")};
 async function checkNotices(){if(!SESS||isSt()||document.hidden)return;try{const j=await rcall({action:"notices"});if(j){NOTI=j.refs||[];badge()}}catch(e){}}
 function startPoll(){
   stopPoll();
-  if(isSt())PT=setInterval(()=>{if(!document.hidden&&SESS)loadReqs()},60000);
+  if(isSt())PT=setInterval(()=>{if(!document.hidden&&SESS&&!Object.keys(REV).length)loadReqs()},60000);
   else PT=setInterval(checkNotices,60000);
 }
 function stopPoll(){if(PT){clearInterval(PT);PT=null}NOTI=[];if($("tReq"))$("tReq").textContent=t("tab.req","Requests");const nb=$("navReqBadge"),tb=$("trigBadge");if(nb)nb.classList.remove("on");if(tb)tb.classList.remove("on")}
@@ -1409,7 +1423,7 @@ function preset(p){
 }
 function setPreset(p){const r=preset(p);$("dfrom").value=r[0];$("dto").value=r[1];drawDash()}
 $("dfrom").value=preset("month")[0];$("dto").value=preset("month")[1];
-const mkey=r=>String(r.time).slice(0,7);
+const mkey=r=>r.day.slice(0,7);
 const qn=i=>Number(i.qty)||0;
 /* Approved/issued qty from last approval. 0 or no approval = not issued (excluded from totals). */
 const aq=(r,k)=>{const lp=lastAp(r);if(!lp||!lp.items||lp.items.length!=r.items.length)return 0;const a=Number(lp.items[k]&&lp.items[k].approved);return a>0?a:0};
@@ -1419,7 +1433,7 @@ function monthsBack(m,n){const [y,mo]=m.split("-").map(Number),out=[];for(let k=
 function deptStats(rs){const o={};rs.forEach(r=>{const d=o[r.dept]=o[r.dept]||{req:0,lines:0,qty:0,urg:0};d.req++;d.lines+=r.items.length;d.qty+=r.items.reduce((a,i,k)=>a+aq(r,k),0);if(r.priority=="Urgent")d.urg++});return o}
 function topItems(rs){const o={};rs.forEach(r=>r.items.forEach((i,k)=>{const q=aq(r,k),key=i.code+"|"+i.name,x=o[key]=o[key]||{code:i.code,name:i.name,req:0,qty:0,units:{}};x.req++;if(q>0){x.qty+=q;x.units[i.unit]=(x.units[i.unit]||0)+q}}));return Object.values(o).filter(x=>x.qty>0).sort((a,b)=>b.qty-a.qty||b.req-a.req)}
 const unitTxt=u=>Object.keys(u).map(k=>fmt(u[k])+" "+t("unit."+k,k)).join(" + ");
-const inRange=()=>{const a=$("dfrom").value,b=$("dto").value;return REQS.filter(r=>{const d=String(r.time).slice(0,10);return(!a||d>=a)&&(!b||d<=b)})};
+const inRange=()=>{const a=$("dfrom").value,b=$("dto").value;return REQS.filter(r=>{const d=r.day;return!d||((!a||d>=a)&&(!b||d<=b))})};
 function drawDash(){
   if(!ISSTOCK)return;
   const a=$("dfrom").value,b=$("dto").value;
