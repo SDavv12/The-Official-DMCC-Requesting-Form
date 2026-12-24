@@ -6,7 +6,7 @@
 window.FORM_CONFIG = {
 
   // Google Apps Script web-app URL (requests are sent here -> Google Sheet)
-  SHEET_URL: "https://script.google.com/macros/s/AKfycbyJVF8JgSKHq15iIjFm7_-957_aLplsvqX3_Ld3VfypxzRfGTiL6RiHwfG3yVzEPjzMcA/exec",
+  SHEET_URL: "https://script.google.com/macros/s/AKfycbzqozV6vwHKxGMn47_ge2oTf9aKd_gynOKSk9wUotUr0BQkv41PObSWw6O9wq8PO7gL1Q/exec",
   // Shown on the form and on the printed slip
   ORG_NAME: "Domrey Mother & Child Clinic",
 
