@@ -709,6 +709,12 @@ body.dash-on .dash-main{padding-left:68px}
 .modal-box .modal-ok{
   margin-top:18px;min-width:120px
 }
+/* Wide screens: sidebar stays open beside the page instead of covering it */
+@media screen and (min-width:861px){
+  body.dash-on .dash-side{transform:none;box-shadow:none;overflow-y:auto}
+  body.dash-on .dash-trigger,body.dash-on .dash-rail{display:none}
+  body.dash-on .dash-main{padding-left:268px}
+}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -811,6 +817,8 @@ body.dash-on .dash-main{padding-left:68px}
       </div>
     </div>
     <nav class="dash-nav">
+      <a href="#" id="dnavReq">Requests</a>
+      <a href="#" class="on" id="dnavDash">Dashboard</a>
       <a href="#dsec-overview" class="on" data-dnav="overview">Overview</a>
       <a href="#dsec-dept" data-dnav="dept">By department</a>
       <a href="#dsec-urgent" data-dnav="urgent">Urgent</a>
@@ -818,7 +826,7 @@ body.dash-on .dash-main{padding-left:68px}
       <a href="#dsec-top" data-dnav="top">Top items</a>
     </nav>
     <div class="dash-side-foot">
-      <button type="button" id="dback" class="dash-back">← Back to Requests</button>
+      <button type="button" id="dlogout" class="dash-back">Log out</button>
     </div>
   </aside>
   <div class="dash-main">
@@ -1198,6 +1206,9 @@ if($("navReq"))$("navReq").onclick=e=>{e.preventDefault();setView("r")};
 if($("navReq2"))$("navReq2").onclick=e=>{e.preventDefault();setView("r")};
 if($("navDash"))$("navDash").onclick=e=>{e.preventDefault();setView("d")};
 if($("rlogout"))$("rlogout").onclick=()=>$("lgo").click();
+if($("dlogout"))$("dlogout").onclick=()=>$("lgo").click();
+$("dnavReq").onclick=e=>{e.preventDefault();setView("r")};
+$("dnavDash").onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"})};
 
 /* Auto-hide sidebar: hover edge/button to slide in, leave to slide out */
 let sideTimer=null;
