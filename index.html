@@ -755,6 +755,13 @@ body.dash-on #vd .dash{background:radial-gradient(1200px 500px at 60% -10%,#0f2a
 #vd #dall{float:right;color:#2dd4bf;font-size:13px}
 #vd .act{display:flex;gap:6px;align-items:center;padding:8px 0}#vd .act em{background:#2dd4bf}#vd .act em.u{background:#f43f5e}
 #vd .act span{display:block;color:#94a3b8;font-size:12px}#vd .act small{margin-left:auto;color:#94a3b8}
+#vd .dash-actions{position:relative}
+#vd #dpop{position:absolute;top:calc(100% + 8px);right:0;z-index:50;width:300px;max-width:85vw;max-height:60vh;overflow-y:auto;background:#121a27;border:1px solid #2dd4bf;border-radius:14px;padding:14px 16px;box-shadow:0 16px 40px rgba(0,0,0,.5);text-align:left}
+#vd #dpop[hidden]{display:none}
+#vd #dpop h4{margin:0 0 6px}
+#vd #dpop div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #243041}
+#vd #dpop small{display:block;color:#94a3b8}
+#vd #dpop b{color:#2dd4bf;white-space:nowrap}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -874,6 +881,7 @@ body.dash-on #vd .dash{background:radial-gradient(1200px 500px at 60% -10%,#0f2a
       </div>
       <div class="dash-actions">
         <button id="dbell" type="button" aria-label="Pending requests">🔔<b id="dbellN"></b></button>
+        <div id="dpop" hidden></div>
         <button id="drf" data-i18n="r.refresh">Refresh</button>
         <button class="p" id="dx" data-i18n="d.export">Download report</button>
       </div>
@@ -1532,6 +1540,10 @@ function drawDash(){
 }
 function drawExtras(rs,st,pending,to){
   $("dbellN").textContent=pending||"";
+  /* bell list: pending requests counted per person */
+  const who={};
+  rs.filter(r=>r.status=="Pending").forEach(r=>{const k=r.name+"|"+r.dept,w=who[k]=who[k]||{n:r.name,d:r.dept,c:0};w.c++});
+  $("dpop").innerHTML="<h4>Waiting for approval</h4>"+(Object.values(who).sort((p,q)=>q.c-p.c).map(w=>`<div><span>${esc(w.n)}<small>${esc(w.d)}</small></span><b>${w.c} ${w.c>1?"requests":"request"}</b></div>`).join("")||"<p>No pending requests</p>");
   /* line: today's pending requests, added up by the date they were sent */
   const end=new Date((to||TODAY())+"T00:00:00Z"),days=[...Array(7)].map((_,i)=>new Date(end-(6-i)*864e5).toISOString().slice(0,10));
   const v=days.map(d=>rs.filter(r=>r.status=="Pending"&&r.day<=d).length),m=Math.max(1,...v),x=i=>30+i*90,y=n=>150-n/m*125;
@@ -1543,7 +1555,10 @@ function drawExtras(rs,st,pending,to){
   const last=[...rs].sort((p,q)=>(q.day+q.time).localeCompare(p.day+p.time)).slice(0,4);
   $("dact").innerHTML=last.map(r=>`<div class="act"><em class="${r.priority=="Urgent"?"u":""}"></em><div>${esc(r.ref)} · ${esc(r.dept)}<span>${esc(r.status)}${r.priority=="Urgent"?", urgent":""}</span></div><small>${esc(r.day)}</small></div>`).join("")||'<div class="mu">No requests in this period</div>';
 }
-$("dbell").onclick=$("dall").onclick=e=>{e.preventDefault();setView("r")};
+$("dall").onclick=e=>{e.preventDefault();setView("r")};
+$("dbell").onclick=e=>{e.stopPropagation();$("dpop").hidden=!$("dpop").hidden};
+document.addEventListener("click",e=>{if(!e.target.closest("#dpop"))$("dpop").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("dpop").hidden=true});
 ["dfrom","dto"].forEach(id=>{$(id).oninput=drawDash;$(id).onchange=drawDash});
 $("dpre").onclick=e=>{const p=e.target.dataset.p;if(p)setPreset(p)};
 $("drf").onclick=()=>loadReqs();
