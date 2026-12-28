@@ -724,6 +724,37 @@ body.dash-on .dash-main{padding-left:68px}
 .dash-side .dash-sub{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid #243041}
 .dash-side .dash-sub a.on{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.4);color:#2dd4bf}
 .dash-side .dash-nav a:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+/* Dashboard page */
+body.dash-on #vd .dash{background:radial-gradient(1200px 500px at 60% -10%,#0f2a45,#0a1220 70%)}
+#vd .dtabs{display:flex;gap:6px;flex-wrap:wrap;background:#111b2b;border:1px solid #243041;border-radius:14px;padding:6px;margin-bottom:14px}
+#vd .dtabs a{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;color:#b6c4d8;text-decoration:none;font-weight:600}
+#vd .dtabs a.on{background:#2dd4bf;color:#042f2e}
+#vd .dtabs svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vd .dash-filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+#vd .dash-filters .g{display:flex;gap:12px;margin:0}
+#vd .dash-filters .ch{margin:0}
+#vd #dbell{position:relative}
+#vd #dbellN:not(:empty){position:absolute;top:-6px;right:-6px;background:#f43f5e;color:#fff;border-radius:99px;font-size:11px;padding:1px 6px}
+#vd .dash-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+#vd .dash-kpi>div{--c:45,212,191;display:grid;grid-template-columns:56px 1fr;column-gap:14px;align-items:center;text-align:left;padding:20px;border-radius:14px;border:1px solid rgba(var(--c),.35);background:linear-gradient(135deg,rgba(var(--c),.28),#111b2b 75%)}
+#vd .dash-kpi .k1{--c:29,140,248}#vd .dash-kpi .k2{--c:139,92,246}#vd .dash-kpi .k3{--c:244,63,94}#vd .dash-kpi .k4{--c:234,179,8}
+#vd .dash-kpi i{grid-row:span 2;width:56px;height:56px;border-radius:50%;background:rgb(var(--c));display:grid;place-items:center}
+#vd .dash-kpi i svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#vd .dash-kpi b{font-size:30px;color:#fff}#vd .dash-kpi span{color:#cbd5e1}
+#vd .dgrid{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:14px;margin:14px 0}
+@media(max-width:1100px){#vd .dgrid,#vd .pend{grid-template-columns:1fr!important}}
+#vd .pend{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+#vd .pend b{font-size:56px;display:block}#vd .pend span{color:#94a3b8}
+#vd .pend svg{width:100%}#vd .pend text{fill:#b6c4d8;font-size:13px;text-anchor:middle}
+#vd .don{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+#vd .ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center}
+#vd .ring b{width:98px;height:98px;border-radius:50%;background:#121a27;display:grid;place-content:center;text-align:center;font-size:24px}
+#vd .ring span{display:block;font-size:12px;color:#94a3b8}
+#vd .don ul{list-style:none;padding:0;margin:0}#vd .don li{margin:8px 0}#vd .don li span{display:block;color:#94a3b8;margin-left:20px}
+#vd .don em,#vd .act em{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;flex:none}
+#vd #dall{float:right;color:#2dd4bf;font-size:13px}
+#vd .act{display:flex;gap:6px;align-items:center;padding:8px 0}#vd .act em{background:#2dd4bf}#vd .act em.u{background:#f43f5e}
+#vd .act span{display:block;color:#94a3b8;font-size:12px}#vd .act small{margin-left:auto;color:#94a3b8}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -828,13 +859,7 @@ body.dash-on .dash-main{padding-left:68px}
     <nav class="dash-nav">
       <a href="#" id="dnavReq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="dnavBadge"></span></a>
       <a href="#" class="on" id="dnavDash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
-      <div class="dash-sub">
-      <a href="#dsec-overview" class="on" data-dnav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Overview</a>
-      <a href="#dsec-dept" data-dnav="dept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5h10v16M14 10h6v11M2 21h20M8 9h2M8 13h2"/></svg>By department</a>
-      <a href="#dsec-urgent" data-dnav="urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg>Urgent</a>
-      <a href="#dsec-trend" data-dnav="trend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</a>
-      <a href="#dsec-top" data-dnav="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></svg>Top items</a>
-      </div>
+      
     </nav>
     <div class="dash-side-foot">
       <button type="button" id="dlogout" class="dash-back">Log out</button>
@@ -844,14 +869,23 @@ body.dash-on .dash-main{padding-left:68px}
     <div class="dash-top">
       <div>
         <h2 class="dash-title">Inventory Management</h2>
+        <div class="mu">Track and manage your stock in real time</div>
         <div class="mu" id="dcnt"></div>
       </div>
       <div class="dash-actions">
+        <button id="dbell" type="button" aria-label="Pending requests">🔔<b id="dbellN"></b></button>
         <button id="drf" data-i18n="r.refresh">Refresh</button>
         <button class="p" id="dx" data-i18n="d.export">Download report</button>
       </div>
     </div>
 
+    <nav class="dtabs noprint" aria-label="Dashboard sections">
+      <a href="#dsec-overview" class="on" data-dnav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Overview</a>
+      <a href="#dsec-dept" data-dnav="dept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5h10v16M14 10h6v11M2 21h20M8 9h2M8 13h2"/></svg>By department</a>
+      <a href="#dsec-urgent" data-dnav="urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg>Urgent</a>
+      <a href="#dsec-trend" data-dnav="trend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</a>
+      <a href="#dsec-top" data-dnav="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></svg>Top items</a>
+      </nav>
     <div class="dash-filters c-dark">
       <div class="g">
         <div class="f"><label class="l" for="dfrom" data-i18n="d.from">From date</label><input id="dfrom" type="date"></div>
@@ -867,16 +901,20 @@ body.dash-on .dash-main{padding-left:68px}
 
     <section id="dsec-overview" class="dash-sec">
       <div class="kp dash-kpi" id="dk"></div>
-      <div class="dash-panel c-dark" id="drestock-wrap" style="display:none">
-        <div class="dash-panel-label">PENDING APPROVAL</div>
-        <div class="dash-panel-value" id="drestock">0</div>
+      <div class="dgrid" id="drestock-wrap">
+        <div class="c-dark"><h3 class="h3">Pending approval</h3>
+          <div class="pend"><div><b id="drestock">0</b><span>Requests waiting for approval</span></div><div id="dline"></div></div></div>
+        <div class="c-dark"><h3 class="h3">Share by department</h3><div id="ddon"></div></div>
       </div>
     </section>
 
     <section id="dsec-dept" class="dash-sec">
+      <div class="dgrid">
       <div class="c-dark">
         <h3 class="h3" data-i18n="d.bydept">Requests by department</h3>
         <div class="sc" id="dd"></div>
+      </div>
+      <div class="c-dark"><h3 class="h3">Recent activity <a href="#" id="dall">View all</a></h3><div id="dact"></div></div>
       </div>
     </section>
 
@@ -1470,9 +1508,12 @@ function drawDash(){
   const all=[...new Set(REQS.map(r=>r.dept))].sort();
   const lines=rs.reduce((x,r)=>x+r.items.length,0),qty=rs.reduce((x,r)=>x+r.items.reduce((y,i,k)=>y+aq(r,k),0),0),urg=rs.filter(r=>r.priority=="Urgent").length;
   const pending=rs.filter(r=>r.status=="Pending").length;
-  const card=(v,l)=>`<div><b>${esc(fmt(v))}</b><span>${esc(l)}</span></div>`;
+  let ci=0;
+  const IC=["M4 5h2l2 10h10l2-7H7M9 20h.01M17 20h.01","M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10","M12 3l9 5-9 5-9-5zM3 13l9 5 9-5","M12 7v7M12 17h.01","M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18"];
+  const card=(v,l)=>{const k=ci++;return `<div class="k${k}"><i><svg viewBox="0 0 24 24"><path d="${IC[k]}"/></svg></i><b>${esc(fmt(v))}</b><span>${esc(l)}</span></div>`};
   $("dk").innerHTML=card(rs.length,t("d.k.req","Requests"))+card(lines,t("d.k.lines","Items requested"))+card(qty,t("d.k.qty","Total quantity"))+card(urg,t("d.k.urg","Urgent requests"))+card(pending,t("d.k.pen","Still pending"));
-  if($("drestock-wrap")){$("drestock-wrap").style.display="block";$("drestock").textContent=fmt(pending)}
+  if($("drestock-wrap")){$("drestock-wrap").style.display="";$("drestock").textContent=fmt(pending)}
+  drawExtras(rs,st,pending,b);
   const E={req:0,lines:0,qty:0,urg:0};
   const rows=all.map(d=>[d,st[d]||E]).sort((x,y)=>y[1].lines-x[1].lines||x[0].localeCompare(y[0])),mx=Math.max(1,...rows.map(r=>r[1].lines));
   $("dd").innerHTML=rs.length?`<table class="dt"><thead><tr><th>${esc(t("r.dept","Department"))}</th><th class="n">${esc(t("d.k.req","Requests"))}</th><th class="n">${esc(t("d.k.lines","Items requested"))}</th><th class="n">${esc(t("d.k.qty","Total quantity"))}</th><th></th></tr></thead><tbody>${rows.map(([d,v])=>`<tr><td>${esc(d)}</td><td class="n">${v.req}</td><td class="n">${v.lines}</td><td class="n">${esc(fmt(v.qty))}</td><td><div class="bar"><i style="width:${Math.round(v.lines/mx*100)}%"></i></div></td></tr>`).join("")}</tbody><tfoot><tr><td>${esc(t("d.total","Total"))}</td><td class="n">${rs.length}</td><td class="n">${lines}</td><td class="n">${esc(fmt(qty))}</td><td></td></tr></tfoot></table>`:none;
@@ -1489,6 +1530,20 @@ function drawDash(){
   $("dtp").innerHTML=tp.length?`<table class="dt"><thead><tr><th>${esc(t("slip.item","Item"))}</th><th class="n">${esc(t("d.k.req","Requests"))}</th><th class="n">${esc(t("d.k.qty","Total quantity"))}</th></tr></thead><tbody>${tp.map(x=>`<tr><td>${esc(x.name)}<div class="mu">${esc(x.code)}</div></td><td class="n">${x.req}</td><td class="n">${esc(unitTxt(x.units))}</td></tr>`).join("")}</tbody></table>`:none;
   finishViewAnim();
 }
+function drawExtras(rs,st,pending,to){
+  $("dbellN").textContent=pending||"";
+  /* line: today's pending requests, added up by the date they were sent */
+  const end=new Date((to||TODAY())+"T00:00:00Z"),days=[...Array(7)].map((_,i)=>new Date(end-(6-i)*864e5).toISOString().slice(0,10));
+  const v=days.map(d=>rs.filter(r=>r.status=="Pending"&&r.day<=d).length),m=Math.max(1,...v),x=i=>30+i*90,y=n=>150-n/m*125;
+  const p=v.map((n,i)=>(i?"L":"M")+x(i)+" "+y(n)).join("");
+  $("dline").innerHTML=`<svg viewBox="0 0 600 180" role="img" aria-label="Pending requests over 7 days"><path d="${p}L570 150L30 150Z" fill="rgba(45,212,191,.18)"/><path d="${p}" fill="none" stroke="#2dd4bf" stroke-width="3"/>${v.map((n,i)=>`<circle cx="${x(i)}" cy="${y(n)}" r="5" fill="#2dd4bf"/><text x="${x(i)}" y="${y(n)-10}">${n}</text><text x="${x(i)}" y="174">${days[i].slice(5)}</text>`).join("")}</svg>`;
+  const col=["#2dd4bf","#1d8cf8","#8b5cf6","#f43f5e","#eab308","#94a3b8"],ds=Object.keys(st).sort((p,q)=>st[q].req-st[p].req),tot=rs.length||1;
+  let at=0;const stops=ds.map((d,i)=>{const f=at;at+=st[d].req/tot*100;return `${col[i%6]} ${f}% ${at}%`}).join(",");
+  $("ddon").innerHTML=`<div class="don"><div class="ring" style="background:conic-gradient(${stops||"#243041 0 100%"})"><b>${rs.length}<span>Total</span></b></div><ul>${ds.map((d,i)=>`<li><em style="background:${col[i%6]}"></em>${esc(d)}<span>${st[d].req} (${Math.round(st[d].req/tot*100)}%)</span></li>`).join("")}</ul></div>`;
+  const last=[...rs].sort((p,q)=>(q.day+q.time).localeCompare(p.day+p.time)).slice(0,4);
+  $("dact").innerHTML=last.map(r=>`<div class="act"><em class="${r.priority=="Urgent"?"u":""}"></em><div>${esc(r.ref)} · ${esc(r.dept)}<span>${esc(r.status)}${r.priority=="Urgent"?", urgent":""}</span></div><small>${esc(r.day)}</small></div>`).join("")||'<div class="mu">No requests in this period</div>';
+}
+$("dbell").onclick=$("dall").onclick=e=>{e.preventDefault();setView("r")};
 ["dfrom","dto"].forEach(id=>{$(id).oninput=drawDash;$(id).onchange=drawDash});
 $("dpre").onclick=e=>{const p=e.target.dataset.p;if(p)setPreset(p)};
 $("drf").onclick=()=>loadReqs();
