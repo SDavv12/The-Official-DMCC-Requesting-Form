@@ -715,6 +715,19 @@ body.dash-on .dash-main{padding-left:68px}
   body.dash-on .dash-trigger,body.dash-on .dash-rail{display:none}
   body.dash-on .dash-main{padding-left:268px}
 }
+/* Sidebar menu: two pages, dashboard sections grouped under Dashboard */
+.dash-side .dash-nav{display:flex;flex-direction:column;gap:4px}
+.dash-side .dash-nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:10px}
+.dash-side .dash-nav a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dash-side .dash-nav a .nav-badge{margin-left:auto}
+.dash-side .dash-nav>a.on{background:#2dd4bf;border-color:#2dd4bf;color:#042f2e}
+.dash-side .dash-sub{display:flex;flex-direction:column;margin:4px 0 0 22px;border-left:2px solid #243041;animation:subIn .25s ease-out}
+.dash-side .dash-sub a{min-height:36px;margin-left:-2px;padding:0 0 0 22px;border:0;border-left:2px solid transparent;border-radius:0;background:none;font-size:13px;font-weight:500}
+.dash-side .dash-sub a:hover{background:none;color:#e8eef7}
+.dash-side .dash-sub a.on{background:none;border-left-color:#2dd4bf;color:#2dd4bf;font-weight:700}
+.dash-side .dash-nav a:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
+@keyframes subIn{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.dash-side .dash-sub{animation:none}}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -774,8 +787,8 @@ body.dash-on .dash-main{padding-left:68px}
       </div>
     </div>
     <nav class="dash-nav">
-      <a href="#" class="on" id="navReq" data-goview="r">Requests <span class="nav-badge" id="navReqBadge"></span></a>
-      <a href="#" id="navDash" data-goview="d">Dashboard</a>
+      <a href="#" class="on" id="navReq" data-goview="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="navReqBadge"></span></a>
+      <a href="#" id="navDash" data-goview="d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
     </nav>
     <div class="dash-side-foot">
       <button type="button" id="rlogout" class="dash-back">Log out</button>
@@ -817,13 +830,15 @@ body.dash-on .dash-main{padding-left:68px}
       </div>
     </div>
     <nav class="dash-nav">
-      <a href="#" id="dnavReq">Requests</a>
-      <a href="#" class="on" id="dnavDash">Dashboard</a>
+      <a href="#" id="dnavReq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="dnavBadge"></span></a>
+      <a href="#" class="on" id="dnavDash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
+      <div class="dash-sub">
       <a href="#dsec-overview" class="on" data-dnav="overview">Overview</a>
       <a href="#dsec-dept" data-dnav="dept">By department</a>
       <a href="#dsec-urgent" data-dnav="urgent">Urgent</a>
       <a href="#dsec-trend" data-dnav="trend">Trends</a>
       <a href="#dsec-top" data-dnav="top">Top items</a>
+      </div>
     </nav>
     <div class="dash-side-foot">
       <button type="button" id="dlogout" class="dash-back">Log out</button>
@@ -1207,6 +1222,11 @@ if($("navReq2"))$("navReq2").onclick=e=>{e.preventDefault();setView("r")};
 if($("navDash"))$("navDash").onclick=e=>{e.preventDefault();setView("d")};
 if($("rlogout"))$("rlogout").onclick=()=>$("lgo").click();
 if($("dlogout"))$("dlogout").onclick=()=>$("lgo").click();
+/* copy the pending-request badge onto the dashboard sidebar */
+if($("navReqBadge")){
+  const sync=()=>{const a=$("navReqBadge"),b=$("dnavBadge");b.textContent=a.textContent;b.className=a.className;b.style.cssText=a.style.cssText;b.hidden=a.hidden};
+  new MutationObserver(sync).observe($("navReqBadge"),{attributes:true,childList:true,characterData:true,subtree:true});sync();
+}
 $("dnavReq").onclick=e=>{e.preventDefault();setView("r")};
 $("dnavDash").onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"})};
 
