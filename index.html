@@ -1595,4 +1595,9 @@ if(SESS&&(isPortalOpen()||isStockRole(SESS.role)))showApp();
 else{if(SESS&&!isStockRole(SESS.role)&&!isPortalOpen()){SESS=null;setSess(null)}showLogin("")}
 let savedLang=null;try{savedLang=localStorage.getItem(LK)}catch(e){}
 setLang(savedLang||((navigator.language||"").toLowerCase().startsWith("km")?"km":"en"),false);
+/* double-click a date box to open its calendar */
+document.addEventListener("dblclick",e=>{
+  const d=e.target;
+  if(d.matches&&d.matches('input[type="date"]')&&d.showPicker){try{d.showPicker()}catch(err){}}
+});
 </script></body></html>
