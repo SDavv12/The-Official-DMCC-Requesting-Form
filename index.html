@@ -721,13 +721,9 @@ body.dash-on .dash-main{padding-left:68px}
 .dash-side .dash-nav a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .dash-side .dash-nav a .nav-badge{margin-left:auto}
 .dash-side .dash-nav>a.on{background:#2dd4bf;border-color:#2dd4bf;color:#042f2e}
-.dash-side .dash-sub{display:flex;flex-direction:column;margin:4px 0 0 22px;border-left:2px solid #243041;animation:subIn .25s ease-out}
-.dash-side .dash-sub a{min-height:36px;margin-left:-2px;padding:0 0 0 22px;border:0;border-left:2px solid transparent;border-radius:0;background:none;font-size:13px;font-weight:500}
-.dash-side .dash-sub a:hover{background:none;color:#e8eef7}
-.dash-side .dash-sub a.on{background:none;border-left-color:#2dd4bf;color:#2dd4bf;font-weight:700}
+.dash-side .dash-sub{display:flex;flex-direction:column;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid #243041}
+.dash-side .dash-sub a.on{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.4);color:#2dd4bf}
 .dash-side .dash-nav a:focus-visible{outline:2px solid #5eead4;outline-offset:2px}
-@keyframes subIn{from{opacity:0;transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.dash-side .dash-sub{animation:none}}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -833,11 +829,11 @@ body.dash-on .dash-main{padding-left:68px}
       <a href="#" id="dnavReq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="dnavBadge"></span></a>
       <a href="#" class="on" id="dnavDash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
       <div class="dash-sub">
-      <a href="#dsec-overview" class="on" data-dnav="overview">Overview</a>
-      <a href="#dsec-dept" data-dnav="dept">By department</a>
-      <a href="#dsec-urgent" data-dnav="urgent">Urgent</a>
-      <a href="#dsec-trend" data-dnav="trend">Trends</a>
-      <a href="#dsec-top" data-dnav="top">Top items</a>
+      <a href="#dsec-overview" class="on" data-dnav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg>Overview</a>
+      <a href="#dsec-dept" data-dnav="dept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5h10v16M14 10h6v11M2 21h20M8 9h2M8 13h2"/></svg>By department</a>
+      <a href="#dsec-urgent" data-dnav="urgent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg>Urgent</a>
+      <a href="#dsec-trend" data-dnav="trend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</a>
+      <a href="#dsec-top" data-dnav="top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z"/></svg>Top items</a>
       </div>
     </nav>
     <div class="dash-side-foot">
