@@ -19,6 +19,14 @@ document.head.insertAdjacentHTML("beforeend",`<style>
 #vm .tw{overflow-x:auto}#vm table{width:100%;border-collapse:collapse;margin-top:12px}
 #vm th,#vm td{text-align:left;padding:8px;border-bottom:1px solid #243041}
 #mMsg{min-height:22px;margin:10px 0}
+#vm form,#vm .tw{border-radius:16px}#vm .tw{background:#111a2b;border:1px solid #243041;padding:4px 10px;margin-top:12px}#vm table{margin:0}
+#vm label[hidden]{display:none}
+/* same entrance as Requests and Dashboard */
+#vm.view-enter>*{animation:viewIn .48s cubic-bezier(.22,1,.36,1) both}
+#vm.view-enter>:nth-child(2),#vm.view-enter>:nth-child(3){animation-delay:.08s}
+#vm.view-enter>form{animation-delay:.13s}
+#vm.view-enter>:nth-child(n+5){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){#vm.view-enter>*{animation:none}}
 </style>`);
 host.insertAdjacentHTML("beforeend",`<div id="vm" hidden class="noprint">
 <button type="button" id="mBack">Back to dashboard</button>
@@ -27,6 +35,7 @@ host.insertAdjacentHTML("beforeend",`<div id="vm" hidden class="noprint">
 <label>Item code<input id="mCode" required maxlength="30"></label>
 <label>Item name<input id="mName" required maxlength="200"></label>
 <label>Category<select id="mCat"></select></label>
+<label id="mNewBox" hidden>New category name<input id="mNew" maxlength="40"></label>
 <label>Default unit<select id="mUnit"></select></label>
 <button class="go" id="mAdd">Add item</button>
 </form>
@@ -50,18 +59,29 @@ const oList=list,oChips=drawChips,oView=setView,oApp=showApp;
 list=function(){merge();oList()};
 drawChips=function(){merge();oChips()};
 setView=function(v){
+  const entering=v==="m"&&$("vm").hidden;
   oView(v);
+  document.querySelectorAll(".dash-side .dash-nav a").forEach(a=>{if(a.dataset.items)a.classList.toggle("on",v==="m");else if(v==="m")a.classList.remove("on")});
   $("vm").hidden=v!=="m";
-  if(v==="m"){document.body.classList.add("dash-on");draw_();refresh()}
+  if(v==="m"){document.body.classList.add("dash-on");draw_();if(entering)playViewAnim("vm");refresh()}
 };
 showApp=function(){$("vm").hidden=true;oApp();refresh()};
 
 function options(){
   const keep=$("mCat").value;
   const cats=[...new Set((CFG.CATEGORY_ORDER||[]).concat(DEPTS.map(d=>d.cat),CATS.slice(1)))];
-  $("mCat").innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join("");
+  $("mCat").innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join("")+`<option value="__new">+ Add new category…</option>`;
   if(keep)$("mCat").value=keep;
   if(!$("mUnit").options.length)$("mUnit").innerHTML=UNITS.map(u=>`<option>${esc(u)}</option>`).join("");
+}
+function newBox(){const on=$("mCat").value==="__new";$("mNewBox").hidden=!on;$("mNew").required=on}
+/* typed name, reusing the existing spelling if the category is already there */
+function chosenCat(){
+  if($("mCat").value!=="__new")return $("mCat").value;
+  const n=$("mNew").value.replace(/\s+/g," ").trim();
+  if(!n||/^(all|__new)$/i.test(n))return "";
+  const same=[...$("mCat").options].find(o=>o.value.toLowerCase()===n.toLowerCase());
+  return same?same.value:n;
 }
 function draw_(){
   options();
@@ -70,7 +90,7 @@ function draw_(){
     `<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.cat)}</td><td>${esc(x.unit)}</td><td>${esc(x.by)}</td><td><button type="button" data-rm="${esc(x.code)}">Remove</button></td></tr>`
   ).join("")||`<tr><td colspan="6">No added items to show.</td></tr>`;
 }
-function apply(j){extra=j.items||[];draw_();drawChips();list()}
+function apply(j){extra=j.items||[];drawChips();list();draw_()}
 async function refresh(){
   if(!SESS)return;
   try{const j=await ask({action:"items"});if(j)apply(j)}
@@ -83,10 +103,12 @@ $("mForm").onsubmit=async e=>{
   if(!code||!name)return $("mMsg").textContent="Fill in the item code and name.";
   const dup=ITEMS.concat(...Object.values(DL)).find(i=>key(i[0])===key(code));
   if(dup)return $("mMsg").textContent=`Code ${code} is already used by ${dup[1]}.`;
+  const cat=chosenCat();
+  if(!cat)return $("mMsg").textContent="Type a name for the new category.";
   $("mAdd").disabled=true;$("mMsg").textContent="Saving…";
   try{
-    const j=await ask({action:"addItem",code,name,cat:$("mCat").value,unit:$("mUnit").value});
-    if(j){apply(j);$("mCode").value=$("mName").value="";$("mMsg").textContent=`Added ${name}.`;$("mCode").focus()}
+    const j=await ask({action:"addItem",code,name,cat,unit:$("mUnit").value});
+    if(j){apply(j);$("mCat").value=cat;$("mNew").value="";newBox();$("mCode").value=$("mName").value="";$("mMsg").textContent=`Added ${name}.`;$("mCode").focus()}
   }catch(err){$("mMsg").textContent=String(err.message).replace("SERVER:","")}
   $("mAdd").disabled=false;
 };
@@ -102,12 +124,13 @@ $("mRows").onclick=async e=>{
     apply(j);$("mMsg").textContent="Item removed.";
   }catch(err){$("mMsg").textContent=String(err.message).replace("SERVER:","");b.disabled=false}
 };
+$("mCat").onchange=()=>{newBox();if($("mCat").value==="__new")$("mNew").focus()};
 $("mFind").oninput=draw_;
 $("mBack").onclick=()=>setView("d");
 
 /* menu link in both sidebars, only for stock/admin (the sidebars only show for them) */
 document.querySelectorAll(".dash-side .dash-nav").forEach(n=>{
-  const a=document.createElement("a");a.href="#";a.textContent="Item list";
+  const a=document.createElement("a");a.href="#";a.textContent="Item list";a.dataset.items="1";
   a.onclick=e=>{e.preventDefault();if(isSt())setView("m")};
   n.appendChild(a);
 });
