@@ -788,6 +788,13 @@ body.dash-on #vd .dash{background:radial-gradient(1200px 500px at 60% -10%,#0f2a
   #cclose{display:block;margin-left:auto}
 }
 @media print{#cbar{display:none!important}}
+/* Approved/issued quantity: highlighted only when it differs from the request */
+.qdiff,.slip .tb td.qdiff{background:#fef08a;color:#422006;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+b.qdiff{padding:1px 6px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+b.qdiff.zr,.slip .tb td.qdiff.z{color:#b91c1c}
+.rvl .qa input[data-f="a"]{border-color:transparent;background:transparent;box-shadow:none;color:inherit}
+.rvl .qa input[data-f="a"].qdiff{background:#fef08a;color:#422006}
+.rvl .qa input[data-f="a"]:focus{outline:2px solid var(--ac);outline-offset:0}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -1410,7 +1417,7 @@ function cardHtml(x){
     const al=ok&&lp.items[k];
     if(!al)return `<li>${esc(i.name)} — ${esc(i.qty)} ${esc(unitOf(i.unit))}</li>`;
     const ch=Number(al.approved)!==Number(i.qty),z=Number(al.approved)===0;
-    return `<li>${esc(i.name)} — ${ch?`<s class="mu">${esc(i.qty)}</s> → `:""}<b class="${z?"zr":""}">${esc(al.approved)} ${esc(unitOf(i.unit))}</b>${z?` <span class="zr">(${esc(t("ap.zero","not approved"))})</span>`:""}${al.reason?`<div class="mu">${esc(t("ap.reason","Reason"))}: ${esc(al.reason)}</div>`:""}</li>`}).join("");
+    return `<li>${esc(i.name)} — ${ch?`<s class="mu">${esc(i.qty)}</s> → `:""}<b class="${z?"zr":""}${ch?" qdiff":""}">${esc(al.approved)} ${esc(unitOf(i.unit))}</b>${z?` <span class="zr">(${esc(t("ap.zero","not approved"))})</span>`:""}${al.reason?`<div class="mu">${esc(t("ap.reason","Reason"))}: ${esc(al.reason)}</div>`:""}</li>`}).join("");
   const badges=(lp?`<span class="bd">${esc(t("ap.reviewed","Reviewed"))} v${lp.ver}</span> `:"")+(NEWFB.has(x.ref)?`<span class="bd u">${esc(t("nt.new","New feedback"))}</span> `:"");
   const rm=lp&&lp.remarks?`<div class="rm"><b>${esc(t("ap.mremarks","Main Stock remarks"))}</b> <span class="mu">(${esc(lp.by)}, ${esc(lp.time)})</span><br>${esc(lp.remarks).replace(/\n/g,"<br>")}</div>`:"";
   const hist=A.length?`<details class="hs"><summary>${esc(t("ap.hist","Approval history"))} (${A.length})</summary>${A.slice().reverse().map(v=>`<div>v${v.ver} · ${esc(v.time)} · ${esc(v.by)} — ${esc(t("ap.totals","requested {r}, approved {a}",{r:v.totReq,a:v.totAppr}))}${v.remarks?`<br><span class="mu">${esc(v.remarks)}</span>`:""} <button data-pr="${esc(x.ref)}" data-v="${v.ver}">${esc(t("ap.print","Print approved slip"))}</button></div>`).join("")}</details>`:"";
@@ -1465,6 +1472,7 @@ function dlInfo(q,a){if(!intOk(a))return["",""];a=Number(a);if(a==q)return["✓ 
 function rvMark(ref,k){
   const x=REQS.find(r=>r.ref==ref),R=REV[ref];if(!x||!R||!x.items[k])return;
   const q=Number(x.items[k].qty),a=R.a[k],ch=intOk(a)&&Number(a)!==q,re=rvEl(ref,k,"r"),d=[...$("rl").querySelectorAll("[data-d]")].find(e=>e.dataset.d==ref+"|"+k);
+  const ai=rvEl(ref,k,"a");if(ai)ai.classList.toggle("qdiff",ch);
   if(re)re.classList.toggle("need",ch&&!String(R.r[k]||"").trim());
   if(d){const i=dlInfo(q,a);d.textContent=i[0];d.className="dl "+i[1]}
 }
@@ -1472,7 +1480,7 @@ function reviewHtml(x){
   const R=REV[x.ref],ref=esc(x.ref);
   return `<div class="rv"><div class="row" style="margin-bottom:6px"><b>${esc(t("ap.title","Review & approve quantities"))}</b><button data-all="${ref}">${esc(t("ap.all","Approve all as requested"))}</button></div>`
   +x.items.map((i,k)=>`<div class="rvl"><div>${esc(i.name)}<small class="mu" style="display:block">${esc(i.code)} · ${esc(t("ap.req","Requested"))}: <b>${esc(i.qty)} ${esc(unitOf(i.unit))}</b></small></div>
-<div><div class="qa"><input type="number" min="0" step="1" inputmode="numeric" value="${esc(R.a[k])}" data-rr="${ref}" data-k="${k}" data-f="a" aria-label="${esc(t("ap.appr","Approved quantity"))}"><span class="mu">${esc(unitOf(i.unit))}</span><button data-z="${ref}" data-k="${k}" title="${esc(t("ap.zero2","Out of stock – approve 0"))}">0</button></div><span class="dl" data-d="${ref}|${k}"></span></div>
+<div><div class="qa"><input type="number" min="0" step="1" inputmode="numeric" value="${esc(R.a[k])}" placeholder="—" class="${intOk(R.a[k])&&Number(R.a[k])!==Number(i.qty)?"qdiff":""}" data-rr="${ref}" data-k="${k}" data-f="a" aria-label="${esc(t("ap.appr","Approved quantity"))}"><span class="mu">${esc(unitOf(i.unit))}</span><button data-z="${ref}" data-k="${k}" title="${esc(t("ap.zero2","Out of stock – approve 0"))}">0</button></div><span class="dl" data-d="${ref}|${k}"></span></div>
 <div><input data-rr="${ref}" data-k="${k}" data-f="r" value="${esc(R.r[k])}" maxlength="300" placeholder="${esc(t("ap.reason.ph","Reason (required if quantity changed)"))}"></div></div>`).join("")
   +`<div class="f" style="margin-top:10px"><label class="l">${esc(t("ap.remarks","Remarks to the department"))}</label><textarea rows="2" maxlength="1000" data-rr="${ref}" data-f="m" placeholder="${esc(t("ap.remarks.ph","Optional – e.g. when to collect, what to expect"))}">${esc(R.m)}</textarea></div>
 <div class="mu">${esc(t("ap.note","The original request is not changed. The department is notified in the system and on Telegram. You can continue issuing the approved items right away."))}</div>
@@ -1515,7 +1523,7 @@ function renderPS(){
   $("pslip").innerHTML=`<div class="print-logo"><img src="logo-print.png" alt="Domrey Mother & Child Clinic"></div>
 <div class="sh"><div><h2>${esc(t("ps.title","Approved Request"))}</h2>${CFG.ORG_NAME?`<div class="org">${esc(CFG.ORG_NAME)}</div>`:""}</div><div class="rf">${esc(x.ref)}</div></div>
 <table class="kv"><tr><td>${esc(t("slip.when","Date / time"))}</td><td>${esc(x.time)}</td></tr><tr><td>${esc(t("slip.by","Requested by"))}</td><td>${esc(x.name)}</td></tr><tr><td>${esc(t("slip.dept","Department"))}</td><td>${esc(x.dept)}</td></tr><tr><td>${esc(t("slip.prio","Priority"))}</td><td>${esc(t("prio."+x.priority,x.priority))}</td></tr><tr><td>${esc(t("ps.appr","Approval"))}</td><td>v${a.ver} · ${esc(a.time)} · ${esc(a.by)}</td></tr></table>
-<table class="tb"><tr><th class="n">${esc(t("slip.no","#"))}</th><th>${esc(t("slip.code","Code"))}</th><th>${esc(t("slip.item","Item"))}</th><th class="n">${esc(t("ap.req","Requested"))}</th><th class="n">${esc(t("ap.apprshort","Approved"))}</th><th>${esc(t("slip.unit","Unit"))}</th><th>${esc(t("ap.reason","Reason"))}</th></tr>${x.items.map((i,k)=>{const al=ok&&a.items[k]?a.items[k]:{approved:i.qty,reason:""},ch=Number(al.approved)!==Number(i.qty);return `<tr><td class="n">${k+1}</td><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="n">${esc(i.qty)}</td><td class="n ${Number(al.approved)===0?"z":ch?"ch":""}">${esc(al.approved)}</td><td>${esc(unitOf(i.unit))}</td><td>${esc(al.reason||"")}</td></tr>`}).join("")}</table>
+<table class="tb"><tr><th class="n">${esc(t("slip.no","#"))}</th><th>${esc(t("slip.code","Code"))}</th><th>${esc(t("slip.item","Item"))}</th><th class="n">${esc(t("ap.req","Requested"))}</th><th class="n">${esc(t("ap.apprshort","Approved"))}</th><th>${esc(t("slip.unit","Unit"))}</th><th>${esc(t("ap.reason","Reason"))}</th></tr>${x.items.map((i,k)=>{const al=ok&&a.items[k]?a.items[k]:{approved:i.qty,reason:""},ch=Number(al.approved)!==Number(i.qty);return `<tr><td class="n">${k+1}</td><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="n">${esc(i.qty)}</td><td class="n ${Number(al.approved)===0?"z":ch?"ch":""}${ch?" qdiff":""}">${esc(al.approved)}</td><td>${esc(unitOf(i.unit))}</td><td>${esc(al.reason||"")}</td></tr>`}).join("")}</table>
 ${a.remarks?`<div class="nt"><b>${esc(t("ap.mremarks","Main Stock remarks"))}:</b> ${esc(a.remarks).replace(/\n/g,"<br>")}</div>`:""}
 ${x.notes?`<div class="nt"><b>${esc(t("slip.notes","Notes:"))}</b> ${esc(x.notes)}</div>`:""}
 <div class="nt mu">${esc(t("ps.note","The requested quantities are the original request and were not changed."))}</div>
