@@ -136,7 +136,7 @@ $("hb").onclick=async e=>{
   const mode=e.target.dataset.h;if(!mode)return;
   e.target.disabled=true;
   try{const j=await rcall({action:"setHours",mode});if(j)keep(j.until||0)}
-  catch(err){$("hbText").textContent="Couldn’t change the hours. Check that Apps Script is redeployed."}
+  catch(err){console.error(err);$("hbText").textContent="Couldn’t change the hours. Google replied: "+String(err.message).replace("SERVER:","")}
   e.target.disabled=false;
 };
 const oApp=showApp;showApp=function(){oApp();check()};
