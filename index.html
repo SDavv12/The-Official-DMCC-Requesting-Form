@@ -1152,9 +1152,11 @@ const SK="irf-session";
 const getSess=()=>{try{return JSON.parse(sessionStorage.getItem(SK)||"null")}catch(e){return null}};
 const setSess=v=>{try{v?sessionStorage.setItem(SK,JSON.stringify(v)):sessionStorage.removeItem(SK)}catch(e){}};
 let SESS=getSess();
+let OPEN_UNTIL=(SESS&&SESS.until)||0;   // extra hours opened by Main Stock
 /* Portal open 06:00–16:00 Asia/Phnom_Penh daily — stock/admin can log in anytime */
 const CLOSED_MSG="Domrey Mother & Child Clinic's online portal is open daily between 6:00 AM and 4:00 PM.\nPlease log back in tomorrow morning starting at 6:00 AM to complete your request.";
 function isPortalOpen(){
+  if(Date.now()<OPEN_UNTIL)return true;
   try{
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:CFG.TIMEZONE||"Asia/Phnom_Penh",hour:"numeric",minute:"numeric",hour12:false}).formatToParts(new Date());
     const h=Number(parts.find(p=>p.type==="hour").value),m=Number(parts.find(p=>p.type==="minute").value);
@@ -1205,8 +1207,9 @@ $("lgb").onclick=async()=>{
     const j=await api({action:"login",username:u,password:p});
     if(!j.ok)throw new Error("SERVER:"+(j.error||"Login failed"));
     /* Department users blocked outside hours; stock/admin always allowed */
+    try{const h=await api({action:"hours",session:j.token});OPEN_UNTIL=(h.ok&&h.until)||0}catch(e){OPEN_UNTIL=0}
     if(enforceHours(j.role)){$("lgb").disabled=false;$("lgb").textContent=t("login.btn","Log in");return}
-    SESS={token:j.token,dept:j.dept,user:j.user,role:j.role||""};setSess(SESS);
+    SESS={token:j.token,dept:j.dept,user:j.user,role:j.role||"",until:OPEN_UNTIL};setSess(SESS);
     $("luI").value="";$("lpI").value="";showApp();
   }catch(e){console.error(e);$("lge").textContent=errText(e,"")}
   $("lgb").disabled=false;$("lgb").textContent=t("login.btn","Log in");
@@ -1600,4 +1603,5 @@ document.addEventListener("dblclick",e=>{
   const d=e.target;
   if(d.matches&&d.matches('input[type="date"]')&&d.showPicker){try{d.showPicker()}catch(err){}}
 });
-</script></body></html>
+</script><script>document.write('<script src="items.js?t='+Date.now()+'"><\/script>')</script>
+</body></html>
