@@ -582,6 +582,78 @@ body.dash-on .dash-main{padding-left:68px}
 .c-dark .mu{color:#94a3b8}
 .c-dark .em{color:#94a3b8}
 
+/* Item list page */
+.items-add-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px 16px;
+}
+@media(max-width:900px){.items-add-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.items-add-grid{grid-template-columns:1fr}}
+.items-add-card .f{margin-bottom:0}
+.items-add-card label.l{color:#94a3b8;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.items-add-card input,
+.items-add-card select{
+  background:#0b1220;
+  border:1px solid #243041;
+  color:#e8eef7;
+  border-radius:10px;
+  padding:11px 12px;
+}
+.items-add-card input:focus,
+.items-add-card select:focus{
+  border-color:#2dd4bf;
+  box-shadow:0 0 0 3px rgba(45,212,191,.18);
+  outline:none;
+}
+#icSearch{
+  width:100%;
+  background:#0b1220;
+  border:1px solid #243041;
+  color:#e8eef7;
+  border-radius:10px;
+  padding:12px 14px;
+}
+#icSearch:focus{
+  border-color:#2dd4bf;
+  box-shadow:0 0 0 3px rgba(45,212,191,.18);
+  outline:none;
+}
+.items-tbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13.5px;
+}
+.items-tbl th{
+  text-align:left;
+  color:#94a3b8;
+  font-weight:600;
+  font-size:12px;
+  letter-spacing:.02em;
+  padding:10px 12px;
+  border-bottom:1px solid #243041;
+}
+.items-tbl td{
+  padding:12px;
+  color:#e8eef7;
+  border-bottom:1px solid #1b2433;
+  vertical-align:middle;
+}
+.items-tbl tr:last-child td{border-bottom:0}
+.items-tbl .em{text-align:center;color:#64748b;padding:22px 12px}
+#icAdd{
+  background:linear-gradient(135deg,#14b8a6,#2dd4bf);
+  border:none;
+  color:#042f2e;
+  font-weight:700;
+  padding:11px 22px;
+  border-radius:10px;
+  box-shadow:0 4px 14px rgba(45,212,191,.3);
+}
+#icAdd:hover{filter:brightness(1.06)}
+#icMsg.ok{color:#2dd4bf}
+#icMsg.err{color:#f87171}
+
 /* View enter animations (Requests ↔ Dashboard) */
 @keyframes viewIn{
   from{opacity:0;transform:translateY(16px)}
@@ -823,6 +895,7 @@ body.login-on #tabs,
 body.login-on #vf,
 body.login-on #vr,
 body.login-on #vd,
+body.login-on #vi,
 body.login-on #ps,
 body.login-on #done,
 body.login-on > .w > .mu.noprint,
@@ -1131,6 +1204,7 @@ body.login-on #lg{display:block !important}
     <nav class="dash-nav">
       <a href="#" class="on" id="navReq" data-goview="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="navReqBadge"></span></a>
       <a href="#" id="navDash" data-goview="d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
+      <a href="#" id="navItems" data-goview="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M16 16l2 2 4-4"/></svg>Item list</a>
     </nav>
     <div class="dash-side-foot">
       <button type="button" id="rlogout" class="dash-back">Log out</button>
@@ -1174,7 +1248,7 @@ body.login-on #lg{display:block !important}
     <nav class="dash-nav">
       <a href="#" id="dnavReq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="dnavBadge"></span></a>
       <a href="#" class="on" id="dnavDash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
-      
+      <a href="#" id="dnavItems"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M16 16l2 2 4-4"/></svg>Item list</a>
     </nav>
     <div class="dash-side-foot">
       <button type="button" id="dlogout" class="dash-back">Log out</button>
@@ -1259,6 +1333,94 @@ body.login-on #lg{display:block !important}
   </div>
 </div>
 </div>
+<div id="vi" hidden>
+<div class="dash">
+  <aside class="dash-side noprint" id="itemsSide">
+    <div class="dash-brand">
+      <div class="dash-logo">DM</div>
+      <div>
+        <b>Stock</b>
+        <span>Item list</span>
+      </div>
+    </div>
+    <nav class="dash-nav">
+      <a href="#" id="inavReq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Requests <span class="nav-badge" id="inavBadge"></span></a>
+      <a href="#" id="inavDash"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 11h7v9h-7zM4 14h7v6H4z"/></svg>Dashboard</a>
+      <a href="#" class="on" id="inavItems"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M16 16l2 2 4-4"/></svg>Item list</a>
+    </nav>
+    <div class="dash-side-foot">
+      <button type="button" id="ilogout" class="dash-back">Log out</button>
+    </div>
+  </aside>
+  <div class="dash-main">
+    <div class="dash-top">
+      <div>
+        <h2 class="dash-title">Item list</h2>
+        <div class="mu">Add a new medical item. Departments see it the next time they open or refresh the form.</div>
+      </div>
+      <div class="dash-actions">
+        <button type="button" id="ibackDash" class="dash-back" style="margin:0">Back to dashboard</button>
+      </div>
+    </div>
+
+    <div class="c-dark items-add-card">
+      <div class="items-add-grid">
+        <div class="f">
+          <label class="l" for="icCode">Item code</label>
+          <input id="icCode" autocomplete="off" placeholder="e.g. S0248" autocapitalize="characters">
+        </div>
+        <div class="f">
+          <label class="l" for="icName">Item name</label>
+          <input id="icName" autocomplete="off" placeholder="e.g. Paracetamol 500mg">
+        </div>
+        <div class="f">
+          <label class="l" for="icCat">Category</label>
+          <select id="icCat">
+            <option value="Medicines">Medicines</option>
+            <option value="Lab">Lab</option>
+            <option value="Consumables">Consumables</option>
+            <option value="Equipment">Equipment</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="f">
+          <label class="l" for="icUnit">Default unit</label>
+          <select id="icUnit">
+            <option value="pcs">pcs</option>
+            <option value="box">box</option>
+            <option value="bottle">bottle</option>
+            <option value="pack">pack</option>
+            <option value="vial">vial</option>
+            <option value="amp">amp</option>
+            <option value="tube">tube</option>
+            <option value="roll">roll</option>
+            <option value="set">set</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px;justify-content:flex-start;gap:10px">
+        <button type="button" class="p" id="icAdd">Add item</button>
+        <span class="mu" id="icMsg" style="align-self:center"></span>
+      </div>
+    </div>
+
+    <div class="c-dark" style="margin-top:16px">
+      <input id="icSearch" type="search" placeholder="Search added items" style="margin-bottom:14px">
+      <div class="sc">
+        <table class="items-tbl" id="icTable">
+          <thead>
+            <tr><th>Code</th><th>Name</th><th>Category</th><th>Unit</th><th>Added by</th></tr>
+          </thead>
+          <tbody id="icBody">
+            <tr><td colspan="5" class="em">No added items to show.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
 <div id="ps" hidden>
 <div class="c slip" id="pslip"></div>
 <div class="row noprint" style="justify-content:flex-start"><button class="p" id="pprt" data-i18n="done.print">Print / Save as PDF</button><button id="pback" data-i18n="ps.back">Back to requests</button></div>
@@ -1528,6 +1690,7 @@ function showLogin(msg){
   document.body.classList.add("login-on");
   $("vf").hidden=true;$("done").hidden=true;$("ub").hidden=true;$("tabs").hidden=true;
   $("vr").hidden=true;$("vd").hidden=true;$("ps").hidden=true;$("fb").innerHTML="";
+  if($("vi"))$("vi").hidden=true;
   stopPoll();$("lg").hidden=false;$("lge").textContent=msg||"";$("lpI").value="";
   setLoginBtnLabel(t("login.btn","Log in"));
   scrollTo(0,0);
@@ -1599,34 +1762,51 @@ function finishViewAnim(){
 }
 function setView(v){
   $("vf").hidden=v!="n";$("vr").hidden=v!="r";$("vd").hidden=v!="d";$("ps").hidden=v!="p";$("done").hidden=true;
+  if($("vi"))$("vi").hidden=v!="i";
   $("tNew").classList.toggle("on",v=="n");$("tReq").classList.toggle("on",v=="r");$("tDash").classList.toggle("on",v=="d");
-  const stockShell=isSt()&&(v=="r"||v=="d");
-  document.body.classList.toggle("dash-on",stockShell||v=="d");
+  const stockShell=isSt()&&(v=="r"||v=="d"||v=="i");
+  document.body.classList.toggle("dash-on",stockShell);
   if($("vr"))$("vr").classList.toggle("stock-req",isSt());
-  if(!(stockShell||v=="d")){sideEls().forEach(s=>s.classList.remove("open"));document.body.classList.remove("side-open")}
-  /* sidebar active state */
-  const nr=$("navReq"),nd=$("navDash");
-  if(nr)nr.classList.toggle("on",v=="r");
-  if(nd)nd.classList.toggle("on",v=="d");
+  if(!stockShell){sideEls().forEach(s=>s.classList.remove("open"));document.body.classList.remove("side-open")}
+  /* sidebar active state across all three stock shells */
+  const mark=(id,on)=>{const el=$(id);if(el)el.classList.toggle("on",!!on)};
+  mark("navReq",v==="r");mark("navDash",v==="d");mark("navItems",v==="i");
+  mark("dnavReq",v==="r");mark("dnavDash",v==="d");mark("dnavItems",v==="i");
+  mark("inavReq",v==="r");mark("inavDash",v==="d");mark("inavItems",v==="i");
   /* Animate once after data is ready — avoids double pop when loadReqs refreshes numbers */
-  wantAnim=v==="d"?"vd":(v==="r"&&isSt()?"vr":null);
-  if(v=="r"||v=="d")loadReqs();else wantAnim=null;
-  if(v=="r")badge();setTitle();
+  wantAnim=v==="d"?"vd":(v==="r"&&isSt()?"vr":(v==="i"?"vi":null));
+  if(v=="r"||v=="d")loadReqs();else if(v!=="i")wantAnim=null;
+  if(v=="r")badge();
+  if(v=="i")renderAddedItems();
+  setTitle();
 }
 $("tNew").onclick=()=>setView("n");$("tReq").onclick=()=>setView("r");$("tDash").onclick=()=>setView("d");$("rrf").onclick=()=>loadReqs();
 if($("dback"))$("dback").onclick=()=>setView("r");
 if($("navReq"))$("navReq").onclick=e=>{e.preventDefault();setView("r")};
 if($("navReq2"))$("navReq2").onclick=e=>{e.preventDefault();setView("r")};
 if($("navDash"))$("navDash").onclick=e=>{e.preventDefault();setView("d")};
+if($("navItems"))$("navItems").onclick=e=>{e.preventDefault();setView("i")};
 if($("rlogout"))$("rlogout").onclick=()=>$("lgo").click();
 if($("dlogout"))$("dlogout").onclick=()=>$("lgo").click();
-/* copy the pending-request badge onto the dashboard sidebar */
+if($("ilogout"))$("ilogout").onclick=()=>$("lgo").click();
+/* copy the pending-request badge onto the dashboard + item-list sidebars */
 if($("navReqBadge")){
-  const sync=()=>{const a=$("navReqBadge"),b=$("dnavBadge");b.textContent=a.textContent;b.className=a.className;b.style.cssText=a.style.cssText;b.hidden=a.hidden};
+  const sync=()=>{
+    const a=$("navReqBadge");
+    ["dnavBadge","inavBadge"].forEach(id=>{
+      const b=$(id);if(!b)return;
+      b.textContent=a.textContent;b.className=a.className;b.style.cssText=a.style.cssText;b.hidden=a.hidden;
+    });
+  };
   new MutationObserver(sync).observe($("navReqBadge"),{attributes:true,childList:true,characterData:true,subtree:true});sync();
 }
 $("dnavReq").onclick=e=>{e.preventDefault();setView("r")};
-$("dnavDash").onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:"smooth"})};
+$("dnavDash").onclick=e=>{e.preventDefault();setView("d");window.scrollTo({top:0,behavior:"smooth"})};
+if($("dnavItems"))$("dnavItems").onclick=e=>{e.preventDefault();setView("i")};
+if($("inavReq"))$("inavReq").onclick=e=>{e.preventDefault();setView("r")};
+if($("inavDash"))$("inavDash").onclick=e=>{e.preventDefault();setView("d")};
+if($("inavItems"))$("inavItems").onclick=e=>{e.preventDefault();setView("i")};
+if($("ibackDash"))$("ibackDash").onclick=()=>setView("d");
 
 /* Auto-hide sidebar: hover edge/button to slide in, leave to slide out */
 let sideTimer=null;
@@ -1677,6 +1857,36 @@ function skReqs(n=4){
       <div class="sk-actions"><span class="sk-pill btn"></span><span class="sk-pill btn"></span><span class="sk-pill btn"></span></div>
     </div>`).join("")+`</div>`
 }
+/* ---------- Item list (stock-added catalog items, local until Sheet API exists) ---------- */
+const ADDED_KEY="irf-added-items";
+function loadAddedItems(){
+  try{return JSON.parse(localStorage.getItem(ADDED_KEY)||"[]")}catch(e){return[]}
+}
+function saveAddedItems(list){
+  try{localStorage.setItem(ADDED_KEY,JSON.stringify(list))}catch(e){}
+}
+function renderAddedItems(){
+  const body=$("icBody"),q=(($("icSearch")&&$("icSearch").value)||"").trim().toLowerCase();
+  if(!body)return;
+  let list=loadAddedItems();
+  if(q)list=list.filter(x=>[x.code,x.name,x.cat,x.unit,x.by].join(" ").toLowerCase().includes(q));
+  body.innerHTML=list.length?list.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.cat)}</td><td>${esc(x.unit)}</td><td>${esc(x.by||"—")}</td></tr>`).join(""):`<tr><td colspan="5" class="em">No added items to show.</td></tr>`;
+}
+if($("icAdd"))$("icAdd").onclick=()=>{
+  const code=($("icCode").value||"").trim(),name=($("icName").value||"").trim();
+  const cat=$("icCat").value,unit=$("icUnit").value;
+  const msg=$("icMsg");
+  if(!code||!name){if(msg){msg.textContent="Enter item code and name.";msg.className="err"}return}
+  const list=loadAddedItems();
+  if(list.some(x=>x.code.toLowerCase()===code.toLowerCase())){if(msg){msg.textContent="That code already exists.";msg.className="err"}return}
+  list.unshift({code,name,cat,unit,by:(SESS&&SESS.user)||"Stock",at:Date.now()});
+  saveAddedItems(list);
+  $("icCode").value="";$("icName").value="";
+  if(msg){msg.textContent="Item added.";msg.className="ok"}
+  renderAddedItems();
+};
+if($("icSearch"))$("icSearch").oninput=()=>renderAddedItems();
+
 async function loadReqs(){
   $("rl").innerHTML=skReqs(4);
   try{const j=await rcall({action:"list"});if(!j)return;
