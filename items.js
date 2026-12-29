@@ -117,18 +117,58 @@ refresh();
 /* After-hours requests: Main Stock opens the form for departments outside 6 AM - 4 PM */
 (function(){
 const sec=$("dsec-overview");
-sec.insertAdjacentHTML("beforebegin",`<div id="hb" class="noprint" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;padding:14px;border:1px solid #334155;border-radius:12px;background:#111a2b;color:#e2e8f0">
-<strong id="hbText" role="status" style="flex:1 1 240px">After-hours requests</strong>
-<button type="button" data-h="1">Allow 1 hour</button>
-<button type="button" data-h="2">Allow 2 hours</button>
-<button type="button" data-h="midnight">Allow until midnight</button>
-<button type="button" data-h="off">Back to normal hours</button></div>`);
-$("hb").querySelectorAll("button").forEach(b=>b.style.cssText="min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #334155;background:#0b1220;color:#e2e8f0;cursor:pointer");
+document.head.insertAdjacentHTML("beforeend",`<style>
+#hb{display:flex;align-items:stretch;margin:0 0 16px;padding:18px 20px;border:1px solid #2a3852;border-radius:18px;background:linear-gradient(#121d31,#0c1526);color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+#hb .s{display:flex;align-items:center;gap:16px;padding:0 28px}
+#hb .s+.s{border-left:1px solid #3a4763}
+#hb .a{flex:1;padding-left:0}#hb .z{padding-right:0;position:relative}
+#hb .ic{width:56px;height:56px;flex:none;border-radius:50%;background:#1d2940;display:grid;place-items:center}
+#hb svg{width:26px;height:26px;fill:none;stroke:#cbd5e1;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hb .tx{flex:1;text-align:left}#hb .a .tx{border-left:1px solid #3a4763;padding-left:24px}
+#hb small{display:block;color:#a9b6cc;font-size:13px}
+#hb b{display:block;font-size:16px}#hb #hbTime{font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+#hb button{font:inherit;cursor:pointer;color:#fff}
+#hb #hbSw{width:62px;height:32px;flex:none;padding:0;border:0;border-radius:99px;background:#3a4763;position:relative}
+#hbSw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+#hb #hbSw[aria-checked="true"]{background:#e5bd66}#hbSw[aria-checked="true"]::after{left:33px}
+#hb #hbSw[data-lock]{cursor:default}
+#hb #hbMore{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 20px;border:1px solid #2f3d59;border-radius:16px;background:#172238;font-weight:600}
+#hbMenu{position:absolute;right:0;top:calc(100% - 4px);z-index:40;min-width:220px;padding:6px;border:1px solid #2f3d59;border-radius:12px;background:#172238}
+#hbMenu button{display:block;width:100%;min-height:42px;padding:0 12px;border:0;border-radius:8px;background:none;text-align:left}
+#hbMenu button:hover{background:#243352}
+@media(max-width:860px){#hb{flex-direction:column;gap:14px}#hb .s{padding:0}#hb .s+.s{border:0;border-top:1px solid #3a4763;padding-top:14px}#hbMenu{left:0;top:100%}}
+</style>`);
+sec.insertAdjacentHTML("beforebegin",`<div id="hb" class="noprint">
+<div class="s a"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg></span><div class="tx"><small id="hbText">Departments can request until</small><b id="hbTime">16:00</b></div></div>
+<div class="s"><button type="button" id="hbSw" role="switch" aria-checked="false" aria-labelledby="hbState"></button><div style="min-width:200px"><b id="hbState"></b><small id="hbSub" role="status"></small></div></div>
+<div class="s z"><button type="button" id="hbMore" aria-expanded="false" aria-controls="hbMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg>Custom<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+<div id="hbMenu" hidden><button type="button" data-h="1">Allow 1 hour</button><button type="button" data-h="2">Allow 2 hours</button><button type="button" data-h="midnight">Allow until midnight</button><button type="button" data-h="off">Back to normal hours</button></div></div></div>`);
+/* normal hours = what isPortalOpen() says when there is no extra time */
+function normalNow(){const u=OPEN_UNTIL;OPEN_UNTIL=0;const r=isPortalOpen();OPEN_UNTIL=u;return r}
 function show(){
-  $("hbText").textContent=OPEN_UNTIL>Date.now()
-    ?"Departments can request until "+new Date(OPEN_UNTIL).toLocaleTimeString("en-GB",{timeZone:CFG.TIMEZONE||"Asia/Phnom_Penh",hour:"2-digit",minute:"2-digit"})
-    :"Departments can request 6:00 AM – 4:00 PM";
+  const extra=OPEN_UNTIL>Date.now(),normal=normalNow(),on=extra||normal;
+  const hm=extra?new Date(OPEN_UNTIL).toLocaleTimeString("en-GB",{timeZone:CFG.TIMEZONE||"Asia/Phnom_Penh",hour:"2-digit",minute:"2-digit"}):"";
+  /* during the day an extension that ends before 16:00 changes nothing */
+  const late=extra&&(!normal||hm>"16:00"||hm<"06:00");
+  $("hbText").textContent=on?"Departments can request until":"Departments can request again at";
+  $("hbTime").textContent=late?hm:on?"16:00":"06:00";
+  $("hbSw").setAttribute("aria-checked",on);
+  $("hbSw").toggleAttribute("data-lock",normal&&!extra);
+  $("hbState").textContent=on?"Request Enabled":"Request Disabled";
+  $("hbSub").textContent=extra?"Turn off to end the extra time":normal?"Normal hours, 6:00 AM – 4:00 PM":"Turn on to allow 1 hour";
 }
+async function setHours(mode){
+  $("hbSw").disabled=true;
+  try{const j=await ask({action:"setHours",mode});if(j)keep(j.until||0)}
+  catch(err){console.error(err);$("hbSub").textContent="Couldn’t change the hours. Google replied: "+String(err.message).replace("SERVER:","")}
+  $("hbSw").disabled=false;
+}
+const menu=open=>{$("hbMenu").hidden=!open;$("hbMore").setAttribute("aria-expanded",open)};
+$("hbSw").onclick=()=>{if(OPEN_UNTIL>Date.now())setHours("off");else if(!normalNow())setHours("1")};
+$("hbMore").onclick=()=>menu($("hbMenu").hidden);
+$("hbMenu").onclick=e=>{const m=e.target.dataset.h;if(m){menu(false);setHours(m)}};
+document.addEventListener("click",e=>{if(!e.target.closest("#hb .z"))menu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")menu(false)});
 function keep(u){OPEN_UNTIL=u;if(SESS){SESS.until=u;setSess(SESS)}show()}
 async function check(){
   if(!SESS)return;
@@ -138,13 +178,6 @@ async function check(){
     if(hadExtra&&!isPortalOpen())enforceHours(SESS.role);   // extra time ended
   }catch(e){console.error(e)}
 }
-$("hb").onclick=async e=>{
-  const mode=e.target.dataset.h;if(!mode)return;
-  e.target.disabled=true;
-  try{const j=await ask({action:"setHours",mode});if(j)keep(j.until||0)}
-  catch(err){console.error(err);$("hbText").textContent="Couldn’t change the hours. Google replied: "+String(err.message).replace("SERVER:","")}
-  e.target.disabled=false;
-};
 const oApp=showApp;showApp=function(){oApp();check()};
 show();check();setInterval(check,60000);
 })();
