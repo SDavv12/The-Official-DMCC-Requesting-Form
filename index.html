@@ -358,12 +358,7 @@ html[lang="km"] .rf{letter-spacing:0}
 .slip .tb{margin-top:14px}
 .slip .tb th,.slip .tb td{border:1px solid var(--bd);padding:7px 9px;text-align:left}
 .slip .tb th{background:var(--ac2)}.slip .tb .n{text-align:right;width:56px}
-.slip .tb td.z{color:var(--er);font-weight:700}
-/* issued / approved quantity: plain text, highlighted only when it differs from the request */
-.rvl .qa input[data-f="a"]{border-color:transparent!important;background:transparent!important;box-shadow:none}
-.rvl .qa input[data-f="a"]:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
-.rvl .qa input[data-f="a"].qd,.slip .tb td.qd,.rc li b.qd{background:#fde68a!important;color:#1f2937!important;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rc li b.qd{border-radius:4px;box-shadow:0 0 0 3px #fde68a}
+.slip .tb td.ch{font-weight:700}.slip .tb td.z{color:var(--er);font-weight:700}
 .slip .nt{margin-top:12px;font-size:14px}
 .slip .sig{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:48px}
 .slip .sig div{border-top:1px solid var(--tx);padding-top:6px;font-size:13px;color:var(--mu)}
@@ -761,6 +756,38 @@ body.dash-on #vd .dash{background:radial-gradient(1200px 500px at 60% -10%,#0f2a
 #vd #dpop div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #243041}
 #vd #dpop small{display:block;color:#94a3b8}
 #vd #dpop b{color:#2dd4bf;white-space:nowrap}
+/* Shop-style ordering */
+#vf .shop{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+#vf .find{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 1px}
+#vf .find .ch{margin:8px 0;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+#vf .chip{flex:none}
+#vf .lst{max-height:none;overflow:visible;background:var(--card);border:1px solid var(--bd);border-radius:var(--radius)}
+#vf .it{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+#vf .it .nm{flex:1 1 200px;min-width:0}
+#vf .it .nm small{display:block;font-weight:400;color:var(--mu)}
+#vf .it .nm em{font-style:normal;font-weight:600;color:var(--tx)}
+#vf .it input{width:96px;min-height:42px;padding:6px 10px;font-size:16px}
+#vf .it select{width:104px;min-height:42px;padding:6px 8px}
+#vf .it button{min-width:86px;min-height:42px}
+#vf .it input.bad{border-color:var(--er)}
+#vf .it.on{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+#vf .cartp{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;margin:8px 0 0}
+#vf .cartp .ln{grid-template-columns:minmax(0,1fr) 36px;gap:6px 8px}
+#vf .cartp .ln .nm{grid-column:1}
+#vf .cartp .ln .x{grid-column:2;grid-row:1}
+#vf .cartp .qu{grid-column:1/-1;display:flex;gap:8px}
+#vf .cartp .qu input{width:90px}
+#vf .cartp textarea{margin-top:12px}
+#cbar,#cclose{display:none}
+@media(max-width:860px){
+  #vf .shop{display:block}
+  #vf{padding-bottom:76px}
+  #cbar{display:block;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:40;min-height:50px}
+  #vf .cartp{display:none}
+  #vf .cartp.open{display:block;position:fixed;inset:auto 0 0 0;top:8vh;max-height:none;z-index:50;margin:0;border-radius:16px 16px 0 0;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+  #cclose{display:block;margin-left:auto}
+}
+@media print{#cbar{display:none!important}}
 </style></head>
 <body>
 <div class="modal-bg" id="hoursModal" role="dialog" aria-modal="true" aria-labelledby="hoursTitle">
@@ -795,19 +822,23 @@ body.dash-on #vd .dash{background:radial-gradient(1200px 500px at 60% -10%,#0f2a
 <div class="f"><label class="l" for="prI" data-i18n="f.prio">Priority</label><select id="prI"><option value="Normal" data-i18n="prio.Normal">Normal</option><option value="Urgent" data-i18n="prio.Urgent">Urgent</option></select></div>
 </div></div>
 
-<div class="c"><label class="l" data-i18n-html="f.find">Find items <span class="rq">*</span></label>
-<input id="q" type="search" placeholder="Search by name or code (e.g. paracetamol, S0248)" data-i18n-ph="f.find.ph">
-<div class="ch" id="chips"></div>
+<div class="shop">
+<div>
+<div class="find"><input id="q" type="search" aria-label="Search items" placeholder="Search by name or code (e.g. paracetamol, S0248)" data-i18n-ph="f.find.ph">
+<div class="ch" id="chips"></div></div>
 <div class="lst" id="lst"><div class="em">Loading items…</div></div>
-<div class="mu" id="rs" style="margin-top:6px"></div></div>
-
-<div class="c"><label class="l" data-i18n-html="f.req">Requested items (<span id="n">0</span>)</label><div id="cart"></div></div>
-
-<div class="c"><div class="f"><label class="l" for="ntI" data-i18n="f.notes">Additional notes</label><textarea id="ntI" rows="3" placeholder="Anything else the store should know?" data-i18n-ph="f.notes.ph"></textarea></div></div>
-<div class="row"><button class="p" id="sub" data-i18n="btn.submit">Submit request</button><button id="clr" data-i18n="btn.clear">Clear form</button></div>
-<div class="err" id="er"></div>
+<div class="mu" id="rs" style="margin-top:6px"></div>
 </div>
-
+<aside class="c cartp" id="cartp">
+<button type="button" id="cclose" data-i18n="cart.close">Continue adding</button>
+<label class="l" data-i18n-html="f.req">Requested items (<span id="n">0</span>)</label><div id="cart"></div>
+<textarea id="ntI" rows="2" aria-label="Additional notes" placeholder="Anything else the store should know?" data-i18n-ph="f.notes.ph"></textarea>
+<div class="row" style="margin-top:12px"><button class="p" id="sub" data-i18n="btn.submit">Submit request</button><button id="clr" data-i18n="btn.clear">Clear form</button></div>
+<div class="err" id="er" role="alert"></div>
+</aside>
+</div>
+<button type="button" class="p" id="cbar"></button>
+</div>
 <div class="tabs noprint" id="tabs" hidden><button id="tNew" data-i18n="tab.new">New request</button><button id="tReq" data-i18n="tab.req">Requests</button><button id="tDash" data-i18n="tab.dash" hidden>Dashboard</button></div>
 <div id="vr" hidden>
 <div class="dash" id="reqShell">
@@ -1065,19 +1096,47 @@ function list(){
   const qt=$("q").value.trim().toLowerCase();
   const r=(deptOnly()?own():own().concat(ITEMS)).filter(i=>(cat=="All"||i[2]==cat)&&(!qt||i[1].toLowerCase().includes(qt)||i[0].toLowerCase().includes(qt)));
   $("rs").textContent=LOADED?t(r.length==1?"n.item":"n.items",r.length==1?"{n} item":"{n} items",{n:r.length})+(r.length>80?t("more"," – showing first 80, refine your search"):""):"";
-  $("lst").innerHTML=(shown=r.slice(0,80)).map((i,k)=>{const on=cart.some(x=>x.c==i[0]&&x.n==i[1]);return `<div class="it"><span class="cd">${esc(i[0])}</span><span class="nm">${esc(i[1])}</span><button data-a="${k}" ${on?"disabled":""}>${on?esc(t("added","Added")):esc(t("add","+ Add"))}</button></div>`}).join("")||`<div class="em">${esc(LOADED?t("none","No items found"):t("loading","Loading items…"))}</div>`;
+  $("lst").innerHTML=(shown=r.slice(0,80)).map(rowHtml).join("")||`<div class="em">${esc(LOADED?t("none","No items found"):t("loading","Loading items…"))}</div>`;
 }
-$("lst").onclick=e=>{const c=e.target.dataset.a;if(c==null)return;const i=shown[+c];if(!i)return;cart.push({c:i[0],n:i[1],q:1,u:UNITS.includes(i[3])?i[3]:UNITS[0]});draw();list()};
+/* typed-but-not-added values survive searching and filtering */
+let draft={};
+const key=i=>i[0]+"|"+i[1];
+const inCart=i=>cart.find(x=>x.c==i[0]&&x.n==i[1]);
+const unitOpts=u=>UNITS.map(v=>`<option value="${esc(v)}"${v==u?" selected":""}>${esc(t("unit."+v,v))}</option>`).join("");
+function rowHtml(i,k){
+  const x=inCart(i),d=draft[key(i)]||{},q=d.q??(x?x.q:""),u=d.u||(x?x.u:UNITS.includes(i[3])?i[3]:UNITS[0]);
+  return `<div class="it${x?" on":""}" data-row="${k}"><div class="nm">${esc(i[1])}<small>${esc(i[0])}, ${esc(t("cat."+i[2],i[2]))}${x?` <em>✓ ${esc(t("incart","In cart"))}: ${esc(x.q)} ${esc(t("unit."+x.u,x.u))}</em>`:""}</small></div><input type="number" min="1" step="1" inputmode="numeric" data-f="q" value="${esc(q)}" placeholder="${esc(t("qty","Quantity"))}" aria-label="${esc(t("qty","Quantity")+": "+i[1])}"><select data-f="u" aria-label="${esc(t("unit","Unit"))}">${unitOpts(u)}</select><button class="p" data-a="${k}">${esc(x?t("update","Update"):t("add","+ Add"))}</button></div>`;
+}
+/* redraw one row only, so the page never jumps */
+function redrawRow(k){const el=$("lst").querySelector(`[data-row="${k}"]`);if(el)el.outerHTML=rowHtml(shown[k],k)}
+function addRow(k){
+  const i=shown[k],el=$("lst").querySelector(`[data-row="${k}"]`),inp=el.querySelector("input"),q=Number(inp.value);
+  if(!Number.isInteger(q)||q<1){inp.classList.add("bad");inp.focus();return}
+  const u=el.querySelector("select").value,x=inCart(i);
+  if(x){x.q=q;x.u=u}else cart.push({c:i[0],n:i[1],q,u});
+  delete draft[key(i)];redrawRow(k);draw();$("er").textContent="";
+}
+const rowOf=e=>{const el=e.target.closest("[data-row]");return el?+el.dataset.row:null};
+$("lst").oninput=e=>{const k=rowOf(e),f=e.target.dataset.f;if(k==null||!f)return;e.target.classList.remove("bad");(draft[key(shown[k])]||={})[f]=e.target.value};
+$("lst").onclick=e=>{const a=e.target.dataset.a;if(a!=null)addRow(+a)};
+/* Enter in quantity = Add, then straight back to search for the next item */
+$("lst").onkeydown=e=>{if(e.key!=="Enter"||e.target.dataset.f!=="q")return;e.preventDefault();const k=rowOf(e);addRow(k);if(!draft[key(shown[k])]&&inCart(shown[k]))$("q").select()};
+/* Enter in search = jump to the first result's quantity */
+$("q").onkeydown=e=>{if(e.key!=="Enter")return;e.preventDefault();const f=$("lst").querySelector("input");if(f){f.focus();f.select()}};
 
 /* ---------- cart ---------- */
 function draw(){
   $("n").textContent=cart.length;
-  $("cart").innerHTML=cart.length?cart.map((x,k)=>`<div class="ln"><div class="nm">${esc(x.n)}<small>${esc(x.c)}</small></div><input type="number" min="1" step="1" value="${x.q}" data-k="${k}" data-f="q" aria-label="${esc(t("qty","Quantity"))}"><select data-k="${k}" data-f="u" aria-label="${esc(t("unit","Unit"))}">${UNITS.map(u=>`<option value="${esc(u)}"${u==x.u?" selected":""}>${esc(t("unit."+u,u))}</option>`).join("")}</select><button class="x" data-r="${k}" aria-label="${esc(t("remove","Remove"))}">✕</button></div>`).join(""):`<div class="em">${esc(t("cart.empty","No items yet. Search above and tap “+ Add”."))}</div>`;
+  $("cart").innerHTML=cart.length?cart.map((x,k)=>`<div class="ln"><div class="nm">${esc(x.n)}<small>${esc(x.c)}</small></div><div class="qu"><input type="number" min="1" step="1" inputmode="numeric" value="${x.q||""}" data-k="${k}" data-f="q" aria-label="${esc(t("qty","Quantity"))}"><select data-k="${k}" data-f="u" aria-label="${esc(t("unit","Unit"))}">${UNITS.map(u=>`<option value="${esc(u)}"${u==x.u?" selected":""}>${esc(t("unit."+u,u))}</option>`).join("")}</select></div><button class="x" data-r="${k}" aria-label="${esc(t("remove","Remove"))}">✕</button></div>`).join(""):`<div class="em">${esc(t("cart.empty","No items yet. Search, enter a quantity and tap “+ Add”."))}</div>`;
+  $("cbar").textContent=t("cart.view","View cart")+" ("+cart.length+")";
 }
-$("cart").oninput=e=>{const k=e.target.dataset.k;if(k==null)return;cart[k][e.target.dataset.f]=e.target.dataset.f=="q"?Math.max(0,parseInt(e.target.value)||0):e.target.value};
-$("cart").onclick=e=>{const r=e.target.dataset.r;if(r==null)return;cart.splice(+r,1);draw();list()};
+const syncRows=()=>shown.forEach((_,k)=>redrawRow(k));
+$("cbar").onclick=()=>$("cartp").classList.add("open");
+$("cclose").onclick=()=>$("cartp").classList.remove("open");
+$("cart").oninput=e=>{const k=e.target.dataset.k;if(k==null)return;cart[k][e.target.dataset.f]=e.target.dataset.f=="q"?Math.max(0,parseInt(e.target.value)||0):e.target.value;delete draft[cart[k].c+"|"+cart[k].n];syncRows()};
+$("cart").onclick=e=>{const r=e.target.dataset.r;if(r==null)return;cart.splice(+r,1);draw();syncRows()};
 
-function reset(){cart=[];$("nmI").value="";$("ntI").value="";$("prI").value="Normal";$("er").textContent="";cat="All";drawChips();draw();list()}
+function reset(){cart=[];draft={};$("q").value="";$("cartp").classList.remove("open");$("nmI").value="";$("ntI").value="";$("prI").value="Normal";$("er").textContent="";cat="All";drawChips();draw();list()}
 $("clr").onclick=()=>{if(!cart.length||confirm(t("confirm.clear","Clear everything?")))reset()};
 
 $("dpI").onchange=()=>{let m="";
@@ -1351,7 +1410,7 @@ function cardHtml(x){
     const al=ok&&lp.items[k];
     if(!al)return `<li>${esc(i.name)} — ${esc(i.qty)} ${esc(unitOf(i.unit))}</li>`;
     const ch=Number(al.approved)!==Number(i.qty),z=Number(al.approved)===0;
-    return `<li>${esc(i.name)} — ${ch?`<s class="mu">${esc(i.qty)}</s> → `:""}<b class="${ch?"qd":""}">${esc(al.approved)} ${esc(unitOf(i.unit))}</b>${z?` <span class="zr">(${esc(t("ap.zero","not approved"))})</span>`:""}${al.reason?`<div class="mu">${esc(t("ap.reason","Reason"))}: ${esc(al.reason)}</div>`:""}</li>`}).join("");
+    return `<li>${esc(i.name)} — ${ch?`<s class="mu">${esc(i.qty)}</s> → `:""}<b class="${z?"zr":""}">${esc(al.approved)} ${esc(unitOf(i.unit))}</b>${z?` <span class="zr">(${esc(t("ap.zero","not approved"))})</span>`:""}${al.reason?`<div class="mu">${esc(t("ap.reason","Reason"))}: ${esc(al.reason)}</div>`:""}</li>`}).join("");
   const badges=(lp?`<span class="bd">${esc(t("ap.reviewed","Reviewed"))} v${lp.ver}</span> `:"")+(NEWFB.has(x.ref)?`<span class="bd u">${esc(t("nt.new","New feedback"))}</span> `:"");
   const rm=lp&&lp.remarks?`<div class="rm"><b>${esc(t("ap.mremarks","Main Stock remarks"))}</b> <span class="mu">(${esc(lp.by)}, ${esc(lp.time)})</span><br>${esc(lp.remarks).replace(/\n/g,"<br>")}</div>`:"";
   const hist=A.length?`<details class="hs"><summary>${esc(t("ap.hist","Approval history"))} (${A.length})</summary>${A.slice().reverse().map(v=>`<div>v${v.ver} · ${esc(v.time)} · ${esc(v.by)} — ${esc(t("ap.totals","requested {r}, approved {a}",{r:v.totReq,a:v.totAppr}))}${v.remarks?`<br><span class="mu">${esc(v.remarks)}</span>`:""} <button data-pr="${esc(x.ref)}" data-v="${v.ver}">${esc(t("ap.print","Print approved slip"))}</button></div>`).join("")}</details>`:"";
@@ -1407,14 +1466,13 @@ function rvMark(ref,k){
   const x=REQS.find(r=>r.ref==ref),R=REV[ref];if(!x||!R||!x.items[k])return;
   const q=Number(x.items[k].qty),a=R.a[k],ch=intOk(a)&&Number(a)!==q,re=rvEl(ref,k,"r"),d=[...$("rl").querySelectorAll("[data-d]")].find(e=>e.dataset.d==ref+"|"+k);
   if(re)re.classList.toggle("need",ch&&!String(R.r[k]||"").trim());
-  const qe=rvEl(ref,k,"a");if(qe)qe.classList.toggle("qd",ch);
   if(d){const i=dlInfo(q,a);d.textContent=i[0];d.className="dl "+i[1]}
 }
 function reviewHtml(x){
   const R=REV[x.ref],ref=esc(x.ref);
   return `<div class="rv"><div class="row" style="margin-bottom:6px"><b>${esc(t("ap.title","Review & approve quantities"))}</b><button data-all="${ref}">${esc(t("ap.all","Approve all as requested"))}</button></div>`
   +x.items.map((i,k)=>`<div class="rvl"><div>${esc(i.name)}<small class="mu" style="display:block">${esc(i.code)} · ${esc(t("ap.req","Requested"))}: <b>${esc(i.qty)} ${esc(unitOf(i.unit))}</b></small></div>
-<div><div class="qa"><input type="number" min="0" step="1" inputmode="numeric" value="${esc(R.a[k])}" class="${intOk(R.a[k])&&Number(R.a[k])!==Number(i.qty)?"qd":""}" data-rr="${ref}" data-k="${k}" data-f="a" aria-label="${esc(t("ap.appr","Approved quantity"))}"><span class="mu">${esc(unitOf(i.unit))}</span><button data-z="${ref}" data-k="${k}" title="${esc(t("ap.zero2","Out of stock – approve 0"))}">0</button></div><span class="dl" data-d="${ref}|${k}"></span></div>
+<div><div class="qa"><input type="number" min="0" step="1" inputmode="numeric" value="${esc(R.a[k])}" data-rr="${ref}" data-k="${k}" data-f="a" aria-label="${esc(t("ap.appr","Approved quantity"))}"><span class="mu">${esc(unitOf(i.unit))}</span><button data-z="${ref}" data-k="${k}" title="${esc(t("ap.zero2","Out of stock – approve 0"))}">0</button></div><span class="dl" data-d="${ref}|${k}"></span></div>
 <div><input data-rr="${ref}" data-k="${k}" data-f="r" value="${esc(R.r[k])}" maxlength="300" placeholder="${esc(t("ap.reason.ph","Reason (required if quantity changed)"))}"></div></div>`).join("")
   +`<div class="f" style="margin-top:10px"><label class="l">${esc(t("ap.remarks","Remarks to the department"))}</label><textarea rows="2" maxlength="1000" data-rr="${ref}" data-f="m" placeholder="${esc(t("ap.remarks.ph","Optional – e.g. when to collect, what to expect"))}">${esc(R.m)}</textarea></div>
 <div class="mu">${esc(t("ap.note","The original request is not changed. The department is notified in the system and on Telegram. You can continue issuing the approved items right away."))}</div>
@@ -1457,7 +1515,7 @@ function renderPS(){
   $("pslip").innerHTML=`<div class="print-logo"><img src="logo-print.png" alt="Domrey Mother & Child Clinic"></div>
 <div class="sh"><div><h2>${esc(t("ps.title","Approved Request"))}</h2>${CFG.ORG_NAME?`<div class="org">${esc(CFG.ORG_NAME)}</div>`:""}</div><div class="rf">${esc(x.ref)}</div></div>
 <table class="kv"><tr><td>${esc(t("slip.when","Date / time"))}</td><td>${esc(x.time)}</td></tr><tr><td>${esc(t("slip.by","Requested by"))}</td><td>${esc(x.name)}</td></tr><tr><td>${esc(t("slip.dept","Department"))}</td><td>${esc(x.dept)}</td></tr><tr><td>${esc(t("slip.prio","Priority"))}</td><td>${esc(t("prio."+x.priority,x.priority))}</td></tr><tr><td>${esc(t("ps.appr","Approval"))}</td><td>v${a.ver} · ${esc(a.time)} · ${esc(a.by)}</td></tr></table>
-<table class="tb"><tr><th class="n">${esc(t("slip.no","#"))}</th><th>${esc(t("slip.code","Code"))}</th><th>${esc(t("slip.item","Item"))}</th><th class="n">${esc(t("ap.req","Requested"))}</th><th class="n">${esc(t("ap.apprshort","Approved"))}</th><th>${esc(t("slip.unit","Unit"))}</th><th>${esc(t("ap.reason","Reason"))}</th></tr>${x.items.map((i,k)=>{const al=ok&&a.items[k]?a.items[k]:{approved:i.qty,reason:""},ch=Number(al.approved)!==Number(i.qty);return `<tr><td class="n">${k+1}</td><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="n">${esc(i.qty)}</td><td class="n ${ch?"qd":""}">${esc(al.approved)}</td><td>${esc(unitOf(i.unit))}</td><td>${esc(al.reason||"")}</td></tr>`}).join("")}</table>
+<table class="tb"><tr><th class="n">${esc(t("slip.no","#"))}</th><th>${esc(t("slip.code","Code"))}</th><th>${esc(t("slip.item","Item"))}</th><th class="n">${esc(t("ap.req","Requested"))}</th><th class="n">${esc(t("ap.apprshort","Approved"))}</th><th>${esc(t("slip.unit","Unit"))}</th><th>${esc(t("ap.reason","Reason"))}</th></tr>${x.items.map((i,k)=>{const al=ok&&a.items[k]?a.items[k]:{approved:i.qty,reason:""},ch=Number(al.approved)!==Number(i.qty);return `<tr><td class="n">${k+1}</td><td>${esc(i.code)}</td><td>${esc(i.name)}</td><td class="n">${esc(i.qty)}</td><td class="n ${Number(al.approved)===0?"z":ch?"ch":""}">${esc(al.approved)}</td><td>${esc(unitOf(i.unit))}</td><td>${esc(al.reason||"")}</td></tr>`}).join("")}</table>
 ${a.remarks?`<div class="nt"><b>${esc(t("ap.mremarks","Main Stock remarks"))}:</b> ${esc(a.remarks).replace(/\n/g,"<br>")}</div>`:""}
 ${x.notes?`<div class="nt"><b>${esc(t("slip.notes","Notes:"))}</b> ${esc(x.notes)}</div>`:""}
 <div class="nt mu">${esc(t("ps.note","The requested quantities are the original request and were not changed."))}</div>
