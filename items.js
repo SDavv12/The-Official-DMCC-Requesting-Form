@@ -1,3 +1,9 @@
+/* New actions travel on the existing "list" route; "task" says what to do. */
+async function ask(body){
+  const j=await rcall(Object.assign({},body,{action:"list",task:body.action}));
+  if(j&&j.requests)throw new Error("Apps Script is still the old version. Update Features and deploy a New version.");
+  return j;
+}
 /* "Item list" page for Main Stock: add new items without editing Excel. */
 (function(){
 let extra=[];
@@ -67,8 +73,8 @@ function draw_(){
 function apply(j){extra=j.items||[];draw_();drawChips();list()}
 async function refresh(){
   if(!SESS)return;
-  try{const j=await rcall({action:"items"});if(j)apply(j)}
-  catch(e){console.error(e);$("mMsg").textContent="Couldn’t load added items. Check that Apps Script is redeployed."}
+  try{const j=await ask({action:"items"});if(j)apply(j)}
+  catch(e){console.error(e);$("mMsg").textContent="Couldn’t load added items. "+String(e.message).replace("SERVER:","")}
 }
 $("mForm").onsubmit=async e=>{
   e.preventDefault();
@@ -79,7 +85,7 @@ $("mForm").onsubmit=async e=>{
   if(dup)return $("mMsg").textContent=`Code ${code} is already used by ${dup[1]}.`;
   $("mAdd").disabled=true;$("mMsg").textContent="Saving…";
   try{
-    const j=await rcall({action:"addItem",code,name,cat:$("mCat").value,unit:$("mUnit").value});
+    const j=await ask({action:"addItem",code,name,cat:$("mCat").value,unit:$("mUnit").value});
     if(j){apply(j);$("mCode").value=$("mName").value="";$("mMsg").textContent=`Added ${name}.`;$("mCode").focus()}
   }catch(err){$("mMsg").textContent=String(err.message).replace("SERVER:","")}
   $("mAdd").disabled=false;
@@ -89,7 +95,7 @@ $("mRows").onclick=async e=>{
   if(b.textContent!=="Confirm remove")return b.textContent="Confirm remove";
   b.disabled=true;
   try{
-    const j=await rcall({action:"removeItem",code:b.dataset.rm});
+    const j=await ask({action:"removeItem",code:b.dataset.rm});
     if(!j)return;
     const gone=a=>a.filter(i=>key(i[0])!==key(b.dataset.rm));
     ITEMS=gone(ITEMS);Object.keys(DL).forEach(k=>DL[k]=gone(DL[k]));
@@ -127,7 +133,7 @@ function keep(u){OPEN_UNTIL=u;if(SESS){SESS.until=u;setSess(SESS)}show()}
 async function check(){
   if(!SESS)return;
   try{
-    const j=await rcall({action:"hours"});if(!j)return;
+    const j=await ask({action:"hours"});if(!j)return;
     const hadExtra=OPEN_UNTIL>0;keep(j.until||0);
     if(hadExtra&&!isPortalOpen())enforceHours(SESS.role);   // extra time ended
   }catch(e){console.error(e)}
@@ -135,7 +141,7 @@ async function check(){
 $("hb").onclick=async e=>{
   const mode=e.target.dataset.h;if(!mode)return;
   e.target.disabled=true;
-  try{const j=await rcall({action:"setHours",mode});if(j)keep(j.until||0)}
+  try{const j=await ask({action:"setHours",mode});if(j)keep(j.until||0)}
   catch(err){console.error(err);$("hbText").textContent="Couldn’t change the hours. Google replied: "+String(err.message).replace("SERVER:","")}
   e.target.disabled=false;
 };

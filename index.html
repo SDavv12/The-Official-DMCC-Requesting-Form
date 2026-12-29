@@ -1207,7 +1207,7 @@ $("lgb").onclick=async()=>{
     const j=await api({action:"login",username:u,password:p});
     if(!j.ok)throw new Error("SERVER:"+(j.error||"Login failed"));
     /* Department users blocked outside hours; stock/admin always allowed */
-    try{const h=await api({action:"hours",session:j.token});OPEN_UNTIL=(h.ok&&h.until)||0}catch(e){OPEN_UNTIL=0}
+    try{const h=await api({action:"list",task:"hours",session:j.token});OPEN_UNTIL=(h.ok&&h.until)||0}catch(e){OPEN_UNTIL=0}
     if(enforceHours(j.role)){$("lgb").disabled=false;$("lgb").textContent=t("login.btn","Log in");return}
     SESS={token:j.token,dept:j.dept,user:j.user,role:j.role||"",until:OPEN_UNTIL};setSess(SESS);
     $("luI").value="";$("lpI").value="";showApp();
