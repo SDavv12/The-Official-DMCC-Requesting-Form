@@ -469,26 +469,38 @@ body.dash-on .dash-rail{display:block}
   box-shadow:0 8px 22px rgba(0,0,0,.4);
   transition:transform .2s ease,background .15s,border-color .15s,opacity .25s
 }
-body.dash-on .dash-trigger{display:grid}
+/* Menu button only needed on mobile when sidebar is a drawer */
+@media(max-width:860px){
+  body.dash-on .dash-trigger{display:grid}
+}
 .dash-trigger:hover{background:#1b2433;border-color:#2dd4bf;transform:scale(1.06)}
 body.dash-on.side-open .dash-trigger{
   opacity:0;visibility:hidden;pointer-events:none;transform:scale(.8)
 }
+@media(min-width:861px){
+  body.dash-on .dash-rail{display:none}
+}
 
 .dash-side{
   position:fixed;left:0;top:0;bottom:0;width:248px;z-index:95;
-  background:#121a27;
+  background:#0d1520;
   border-right:1px solid #243041;
   padding:20px 14px;
   display:flex;flex-direction:column;gap:18px;
-  transform:translateX(-108%);
+  transform:translateX(0);
   transition:transform .3s cubic-bezier(.22,1,.36,1);
-  box-shadow:10px 0 32px rgba(0,0,0,.4)
+  box-shadow:none
 }
 body.dash-on .dash-side.open{transform:translateX(0)}
-body.dash-on .dash-main{padding-left:68px}
+body.dash-on .dash-main{padding-left:248px}
+/* Mobile: auto-hide drawer */
 @media(max-width:860px){
-  .dash-side{width:min(280px,88vw)}
+  .dash-side{
+    width:min(280px,88vw);
+    transform:translateX(-108%);
+    box-shadow:10px 0 32px rgba(0,0,0,.4)
+  }
+  body.dash-on .dash-side.open{transform:translateX(0)}
   body.dash-on .dash-main{padding-left:60px}
 }
 .dash-brand{display:flex;align-items:center;gap:12px;padding:4px 8px 12px}
@@ -527,9 +539,10 @@ body.dash-on .dash-main{padding-left:68px}
   border-color:rgba(45,212,191,.35);
   color:#2dd4bf
 }
+.dash-side-foot{margin-top:auto;padding-top:12px}
 .dash-back{
   width:100%;background:transparent;border:1px solid #243041;
-  color:#94a3b8;border-radius:10px;padding:10px 12px
+  color:#94a3b8;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer;font-weight:500
 }
 .dash-back:hover{border-color:#2dd4bf;color:#e8eef7;background:#1b2433}
 
@@ -627,20 +640,28 @@ body.dash-on .dash-main{padding-left:68px}
 .items-tbl th{
   text-align:left;
   color:#94a3b8;
-  font-weight:600;
-  font-size:12px;
-  letter-spacing:.02em;
+  font-weight:650;
+  font-size:11.5px;
+  letter-spacing:.03em;
+  text-transform:uppercase;
   padding:10px 12px;
   border-bottom:1px solid #243041;
 }
 .items-tbl td{
-  padding:12px;
+  padding:13px 12px;
   color:#e8eef7;
   border-bottom:1px solid #1b2433;
   vertical-align:middle;
 }
+.items-tbl tbody tr:hover td{background:rgba(45,212,191,.04)}
 .items-tbl tr:last-child td{border-bottom:0}
-.items-tbl .em{text-align:center;color:#64748b;padding:22px 12px}
+.items-tbl .em{text-align:center;color:#64748b;padding:28px 12px}
+.items-tbl .code{font-variant-numeric:tabular-nums;font-weight:600;color:#cbd5e1}
+.items-tbl .cat{
+  display:inline-block;font-size:11.5px;font-weight:600;
+  padding:3px 8px;border-radius:99px;
+  background:rgba(45,212,191,.1);color:#2dd4bf
+}
 #icAdd{
   background:linear-gradient(135deg,#14b8a6,#2dd4bf);
   border:none;
@@ -1358,9 +1379,6 @@ body.login-on #lg{display:block !important}
         <h2 class="dash-title">Item list</h2>
         <div class="mu">Add a new medical item. Departments see it the next time they open or refresh the form.</div>
       </div>
-      <div class="dash-actions">
-        <button type="button" id="ibackDash" class="dash-back" style="margin:0">Back to dashboard</button>
-      </div>
     </div>
 
     <div class="c-dark items-add-card">
@@ -1806,7 +1824,6 @@ if($("dnavItems"))$("dnavItems").onclick=e=>{e.preventDefault();setView("i")};
 if($("inavReq"))$("inavReq").onclick=e=>{e.preventDefault();setView("r")};
 if($("inavDash"))$("inavDash").onclick=e=>{e.preventDefault();setView("d")};
 if($("inavItems"))$("inavItems").onclick=e=>{e.preventDefault();setView("i")};
-if($("ibackDash"))$("ibackDash").onclick=()=>setView("d");
 
 /* Auto-hide sidebar: hover edge/button to slide in, leave to slide out */
 let sideTimer=null;
@@ -1870,7 +1887,7 @@ function renderAddedItems(){
   if(!body)return;
   let list=loadAddedItems();
   if(q)list=list.filter(x=>[x.code,x.name,x.cat,x.unit,x.by].join(" ").toLowerCase().includes(q));
-  body.innerHTML=list.length?list.map(x=>`<tr><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.cat)}</td><td>${esc(x.unit)}</td><td>${esc(x.by||"—")}</td></tr>`).join(""):`<tr><td colspan="5" class="em">No added items to show.</td></tr>`;
+  body.innerHTML=list.length?list.map(x=>`<tr><td class="code">${esc(x.code)}</td><td>${esc(x.name)}</td><td><span class="cat">${esc(x.cat)}</span></td><td>${esc(x.unit)}</td><td>${esc(x.by||"—")}</td></tr>`).join(""):`<tr><td colspan="5" class="em">No added items to show.</td></tr>`;
 }
 if($("icAdd"))$("icAdd").onclick=()=>{
   const code=($("icCode").value||"").trim(),name=($("icName").value||"").trim();
